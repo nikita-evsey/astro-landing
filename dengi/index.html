@@ -6,9 +6,17 @@
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
-  (function () {
+  window.astroEU = function () {
+    var z = ""; try { z = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
+    return !z || new RegExp("^(Europe/(Amsterdam|Andorra|Athens|Belfast|Berlin|Bratislava|Brussels|Bucharest|Budapest|Busingen|Copenhagen|Dublin|Gibraltar|Guernsey|Helsinki|Isle_of_Man|Jersey|Lisbon|Ljubljana|London|Luxembourg|Madrid|Malta|Mariehamn|Monaco|Nicosia|Oslo|Paris|Prague|Riga|Rome|San_Marino|Sofia|Stockholm|Tallinn|Vaduz|Vatican|Vienna|Vilnius|Warsaw|Zagreb|Zurich)|Asia/(Nicosia|Famagusta)|Atlantic/(Azores|Canary|Faroe|Faeroe|Madeira|Reykjavik)|Africa/Ceuta|Arctic/Longyearbyen|America/(Guadeloupe|Martinique|Cayenne|Marigot|St_Barthelemy)|Indian/(Reunion|Mayotte)|GB|GB-Eire|Eire|Iceland|Poland|Portugal|WET|CET|MET|EET|UTC|UCT|GMT.*|Etc/.*|Universal|Zulu|Greenwich)$").test(z);
+  };
+  window.astroConsent = function () {
     var c = ""; try { c = localStorage.getItem("astro_consent") || ""; } catch (e) {}
-    var g = c === "all" ? "granted" : "denied";
+    return c || (astroEU() ? "" : "auto");
+  };
+  (function () {
+    var c = astroConsent();
+    var g = c === "all" || c === "auto" ? "granted" : "denied";
     gtag("consent", "default", { ad_storage: g, analytics_storage: g, ad_user_data: g, ad_personalization: g,
       functionality_storage: "granted", security_storage: "granted", wait_for_update: 500 });
     if (c) dataLayer.push({ event: "consent_ready", consent: c });
@@ -268,6 +276,15 @@
   .cookie-yes:hover, .cookie-yes:focus-visible { background: #fff; outline: 3px solid rgba(250,247,241,.5); outline-offset: 3px; }
   .cookie-no { margin-top: 18px; font: inherit; font-size: 14px; background: none; border: 0; color: rgba(250,247,241,.75);
     text-decoration: underline; cursor: pointer; padding: 6px; }
+  .cookie-note { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 999; max-width: 560px; margin: 0 auto;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 12px 16px; border-radius: 12px;
+    background: rgba(28, 43, 74, 0.94); color: #FAF7F1; font-size: 14px; line-height: 1.4; box-shadow: 0 6px 24px rgba(0,0,0,.18); }
+  .cookie-note[hidden] { display: none; }
+  .cookie-note p { margin: 0; flex: 1 1 220px; }
+  .cookie-note a { color: inherit; }
+  .cookie-ok, .cookie-off { font: inherit; font-size: 14px; cursor: pointer; border-radius: 8px; padding: 7px 14px; }
+  .cookie-ok { border: 0; background: #FAF7F1; color: #1C2B4A; font-weight: 600; }
+  .cookie-off { border: 1px solid rgba(250,247,241,.45); background: none; color: #FAF7F1; }
 </style>
 </head>
 <body>
@@ -442,20 +459,27 @@
     <button type="button" class="cookie-no" data-c="necessary">Только необходимые</button>
   </div>
 </div>
+<div class="cookie-note" id="cookie-note" hidden role="region" aria-label="Cookie">
+  <p>Сайт использует cookie для аналитики и рекламы. <a href="/privacy/">Подробнее</a></p>
+  <button type="button" class="cookie-ok" data-c="all">Хорошо</button>
+  <button type="button" class="cookie-off" data-c="necessary">Отказаться</button>
+</div>
 <script>
   (function () {
-    var box = document.getElementById("cookie"), c = "";
-    try { c = localStorage.getItem("astro_consent") || ""; } catch (e) {}
-    function show(v) { box.hidden = !v; document.documentElement.classList.toggle("cookie-open", v); if (v) box.querySelector(".cookie-yes").focus(); }
+    var box = document.getElementById("cookie"), note = document.getElementById("cookie-note");
+    var c = window.astroConsent ? astroConsent() : "";
+    function show(v) { box.hidden = !v; document.documentElement.classList.toggle("cookie-open", v); if (v) { note.hidden = true; box.querySelector(".cookie-yes").focus(); } }
     if (!c) show(true);
+    else if (c === "auto") note.hidden = false;
     function choose(v) {
+      note.hidden = true;
       try { localStorage.setItem("astro_consent", v); } catch (e) {}
       var g = v === "all" ? "granted" : "denied";
       gtag("consent", "update", { ad_storage: g, analytics_storage: g, ad_user_data: g, ad_personalization: g });
       dataLayer.push({ event: "consent_update", consent: v });
       show(false);
     }
-    box.querySelectorAll("[data-c]").forEach(function (b) { b.onclick = function () { choose(b.getAttribute("data-c")); }; });
+    document.querySelectorAll("#cookie [data-c], #cookie-note [data-c]").forEach(function (b) { b.onclick = function () { choose(b.getAttribute("data-c")); }; });
     document.querySelectorAll("[data-cookie-settings]").forEach(function (a) { a.onclick = function (e) { e.preventDefault(); show(true); }; });
   })();
 </script>
@@ -540,7 +564,7 @@
       var id = rid();
       u.searchParams.set("start", base.slice(0, 51) + "_k" + id);
       a.href = u.toString();
-      var c = ""; try { c = localStorage.getItem("astro_consent") || ""; } catch (x) {}
+      var c = window.astroConsent ? astroConsent() : "", ok = c === "all" || c === "auto";
       var gs = "";                                                    // _ga_<поток>: GS1.1.<sid>.… или GS2.1.s<sid>$…
       document.cookie.split("; ").forEach(function (x) {
         if (gs || x.indexOf("_ga_") !== 0) return;
@@ -554,7 +578,7 @@
         id: id, product: here ? here.id : null, page: location.origin + location.pathname, referrer: src.referrer, place: place,
         utm_source: src.utm_source, utm_medium: src.utm_medium, utm_campaign: src.utm_campaign, utm_content: src.utm_content, utm_term: src.utm_term,
         fbclid: src.fbclid, fbc: fbc, fbp: cookie("_fbp"), ga_cid: cookie("_ga").split(".").slice(2).join("."), ga_sid: gs, ym_cid: cookie("_ym_uid"),
-        consent_ad: c === "all", consent_an: c === "all"
+        consent_ad: ok, consent_an: ok
       };
       try { navigator.sendBeacon(CLICK_API, new Blob([JSON.stringify(data)], { type: "text/plain" })); } catch (x) {}
       dl.push({ event: "button_zapisatsia", product: here ? here.id : null, value: here ? here.price : null, currency: "USD",
