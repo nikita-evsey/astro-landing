@@ -653,7 +653,7 @@
           } }));
         }
         // Никита видит то же, что клиент, и ниже – свой блок.
-        root.appendChild(el("p", { class: "ak-muted", text: "Вопросы – в боте @astrotherapiest_bot. Данные анкеты видит только Никита." }));
+        root.appendChild(el("p", { class: "ak-muted", text: (cab.web ? "Вопросы – ответом на письмо или на hello@astrotherapiest.com." : "Вопросы – в боте @astrotherapiest_bot.") + " Данные анкеты видит только Никита." }));
         if (cab.admin) root.appendChild(adminCard(cab.admin));
       }).catch(function (e) { fail(e.message); });
     }

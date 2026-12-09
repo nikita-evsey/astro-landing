@@ -546,12 +546,39 @@
 
   <h2>С чего начать</h2>
 
-  <p>Выберите удобное время в боте. Данные для разбора (даты рождения) уточню уже в Телеграме.</p>
+  <p>Выберите удобное время в боте или на сайте. Данные для разбора (даты рождения) уточню в анкете после записи.</p>
 
   <div class="cta-block">
     <div class="cta-price">$9<small>за детскую экспресс-консультацию</small></div>
     <a class="cta" id="cta" href="https://t.me/astrotherapiest_bot">Записаться в Телеграме&nbsp;→</a>
   </div>
+  <!-- Запись без Телеграма (2026-12-09): форма на /zapis/, сервер – бот (src/web.js). Адрес абсолютный: относительные ссылки на /lp/ вырезаются. -->
+  <style>
+    .cta-web { text-align: right; font-size: 16px; margin: 10px 24px 0; }
+    @media (max-width: 640px) { .cta-web { text-align: center; margin: 12px 0 0; } }
+  </style>
+  <p class="cta-web"><a id="cta-web" href="https://astrotherapiest.com/zapis/?p=express">Записаться без Телеграма</a></p>
+  <script>
+    // Клик -> button_zapisatsia (place: web) с id клика, как у кнопки в бота; id и страница передаются в форму записи.
+    (function () {
+      var a = document.getElementById("cta-web");
+      if (!a) return;
+      a.addEventListener("click", function () {
+        var abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789", id = "", r = new Uint8Array(10), src = {};
+        crypto.getRandomValues(r);
+        for (var i = 0; i < 10; i++) id += abc[r[i] % 62];
+        try {
+          src = JSON.parse(sessionStorage.getItem("astro_src") || "{}") || {};
+          sessionStorage.setItem("astro_zapis_from", location.origin + location.pathname);
+          // Согласие на cookie – как его видит баннер этой страницы (astroConsent: all / necessary / auto вне ЕС).
+          sessionStorage.setItem("astro_zapis_consent", window.astroConsent ? astroConsent() : localStorage.getItem("astro_consent") || "");
+        } catch (e) {}
+        a.href = "/zapis/?p=express&k=" + id;
+        (window.dataLayer = window.dataLayer || []).push({ event: "button_zapisatsia", product: "express", value: 9, currency: "USD",
+          click_id: id, event_id: "zap-" + id, campaign: src.utm_campaign || null, place: "web" });
+      });
+    })();
+  </script>
 
   <p class="note">Если астрология не вписывается в вашу картину мира – это нормально, на свете есть много других источников информации, к которым можно обращаться.</p>
 
