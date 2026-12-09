@@ -39,6 +39,8 @@
 <!-- ===== Meta Pixel: вставить код из Events Manager сюда ===== -->
 <!-- ===== Яндекс Метрика (по желанию): вставить счётчик сюда ===== -->
 
+<link rel="canonical" href="/lp/deti/express/">
+<script>location.replace("/lp/deti/express/" + location.search + location.hash);</script>
 <style>
   :root {
     --ink: #17191E;
@@ -290,12 +292,12 @@
 
   <p>Консультации для детей 0–4 лет несколько отличаются от консультаций для детей 4–12 лет, но не глобально, и мы всегда идём от вашего запроса.</p>
 
-  <p>С 12–14 лет, как правило, есть смысл делать <a href="/deti/podrostki/">подростковую консультацию</a>. Если сомневаетесь, напишите, я подберу нужный вариант.</p>
+  <p>С 12–14 лет, как правило, есть смысл делать <a href="/lp/deti/podrostki/">подростковую консультацию</a>. Если сомневаетесь, напишите, я подберу нужный вариант.</p>
 
   <p>Другие варианты:</p>
   <ul>
-    <li><a href="/deti/beremennye/">Мягкая консультация для беременных</a></li>
-    <li><a href="/deti/planirovanie/">Консультация «Готовимся забеременеть»</a></li>
+    <li><a href="/lp/deti/beremennye/">Мягкая консультация для беременных</a></li>
+    <li><a href="/lp/deti/planirovanie/">Консультация «Готовимся забеременеть»</a></li>
   </ul>
 
   <h2>Кто такой ребенок?</h2>
@@ -429,7 +431,7 @@
 
   <div class="special">
     <div class="kicker">Специальный проект</div>
-    <p>Если вы – родитель ребенка со сложным диагнозом, вы можете оставить заявку на бесплатную про боно консультацию в моем проекте «Колесо. Астрологи – в помощь <a href="/deti/koleso/">родителям детей с осложненным развитием</a>».</p>
+    <p>Если вы – родитель ребенка со сложным диагнозом, вы можете оставить заявку на бесплатную про боно консультацию в моем проекте «Колесо. Астрологи – в помощь <a href="/lp/deti/koleso/">родителям детей с осложненным развитием</a>».</p>
   </div>
 
 </main>
@@ -586,7 +588,7 @@
      Товар = консультация: item_id = метка (prefix), цена – обычной консультации; срочность, скидки и промокоды – уже в боте. */
   (function () {
     var BOT = "astrotherapiest_bot", CLICK_API = "https://astrotherapiest-bot.nik-yevsey.workers.dev/click";
-    var CATALOG = {"/deti/express/": {"id": "express", "name": "Детская экспресс-консультация для родителей детей до 12 лет", "cat": "deti", "price": 9}, "/deti/deti-roditeli/": {"id": "deti-roditeli", "name": "Расширенная детско-родительская консультация", "cat": "deti", "price": 499}, "/deti/podrostki/": {"id": "podrostki", "name": "Подростковая консультация для родителей", "cat": "deti", "price": 399}, "/deti/beremennye/": {"id": "beremennye", "name": "Мягкая консультация для беременных", "cat": "deti", "price": 199}, "/deti/planirovanie/": {"id": "planirovanie", "name": "Консультация «Готовимся забеременеть»", "cat": "deti", "price": 399}, "/rekti/": {"id": "rekti", "name": "Ректификация времени рождения", "cat": "obshchie", "price": 79}, "/kto-ya/": {"id": "kto-ya", "name": "Консультация «Кто я»", "cat": "obshchie", "price": 399}, "/dengi/gde-moi-dengi/": {"id": "dengi-gde", "name": "Финансовая консультация «Где мои деньги»", "cat": "dengi", "price": 399}, "/dengi/naym/": {"id": "dengi-naym", "name": "Финансовая консультация для тех, кто в найме", "cat": "dengi", "price": 399}, "/dengi/predprinimateli/": {"id": "dengi-biz", "name": "Финансовая консультация для предпринимателей", "cat": "dengi", "price": 399}, "/dengi/eksperty/": {"id": "dengi-eksperty", "name": "Финансовая консультация для экспертов, фрилансеров, ремесленников", "cat": "dengi", "price": 399}, "/dengi/podrostki/": {"id": "dengi-podrostki", "name": "Профориентация для подростков – деньги и карьера", "cat": "dengi", "price": 399}, "/dengi/upakovka/": {"id": "dengi-upakovka", "name": "Упаковка личного бренда или продукта", "cat": "dengi", "price": 399}, "/lp/express/": {"id": "express", "name": "Детская экспресс-консультация для родителей детей до 12 лет", "cat": "deti", "price": 9}}, BRAND = "Никита Евсей";
+    var CATALOG = {"/deti/express/": {"id": "express", "name": "Детская экспресс-консультация для родителей детей до 12 лет", "cat": "deti", "price": 9}, "/deti/deti-roditeli/": {"id": "deti-roditeli", "name": "Расширенная детско-родительская консультация", "cat": "deti", "price": 499}, "/deti/podrostki/": {"id": "podrostki", "name": "Подростковая консультация для родителей", "cat": "deti", "price": 399}, "/deti/beremennye/": {"id": "beremennye", "name": "Мягкая консультация для беременных", "cat": "deti", "price": 199}, "/deti/planirovanie/": {"id": "planirovanie", "name": "Консультация «Готовимся забеременеть»", "cat": "deti", "price": 399}, "/rekti/": {"id": "rekti", "name": "Ректификация времени рождения", "cat": "obshchie", "price": 79}, "/kto-ya/": {"id": "kto-ya", "name": "Консультация «Кто я»", "cat": "obshchie", "price": 399}, "/dengi/gde-moi-dengi/": {"id": "dengi-gde", "name": "Финансовая консультация «Где мои деньги»", "cat": "dengi", "price": 399}, "/dengi/naym/": {"id": "dengi-naym", "name": "Финансовая консультация для тех, кто в найме", "cat": "dengi", "price": 399}, "/dengi/predprinimateli/": {"id": "dengi-biz", "name": "Финансовая консультация для предпринимателей", "cat": "dengi", "price": 399}, "/dengi/eksperty/": {"id": "dengi-eksperty", "name": "Финансовая консультация для экспертов, фрилансеров, ремесленников", "cat": "dengi", "price": 399}, "/dengi/podrostki/": {"id": "dengi-podrostki", "name": "Профориентация для подростков – деньги и карьера", "cat": "dengi", "price": 399}, "/dengi/upakovka/": {"id": "dengi-upakovka", "name": "Упаковка личного бренда или продукта", "cat": "dengi", "price": 399}, "/lp/deti/express/": {"id": "express", "name": "Детская экспресс-консультация для родителей детей до 12 лет", "cat": "deti", "price": 9}, "/lp/deti/deti-roditeli/": {"id": "deti-roditeli", "name": "Расширенная детско-родительская консультация", "cat": "deti", "price": 499}, "/lp/deti/podrostki/": {"id": "podrostki", "name": "Подростковая консультация для родителей", "cat": "deti", "price": 399}, "/lp/deti/beremennye/": {"id": "beremennye", "name": "Мягкая консультация для беременных", "cat": "deti", "price": 199}, "/lp/deti/planirovanie/": {"id": "planirovanie", "name": "Консультация «Готовимся забеременеть»", "cat": "deti", "price": 399}, "/lp/deti/rekti/": {"id": "rekti", "name": "Ректификация времени рождения", "cat": "obshchie", "price": 79}, "/lp/deti/dengi-podrostki/": {"id": "dengi-podrostki", "name": "Профориентация для подростков – деньги и карьера", "cat": "dengi", "price": 399}}, BRAND = "Никита Евсей";
     var dl = window.dataLayer = window.dataLayer || [];
     function cookie(n) { var m = document.cookie.match(new RegExp("(?:^|; )" + n.replace(/[.$?*|{}()\[\]\\\/+^]/g, "\\$&") + "=([^;]*)")); return m ? decodeURIComponent(m[1]) : ""; }
     function rid() {
