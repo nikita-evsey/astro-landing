@@ -299,10 +299,10 @@
   <p class="standalone">Индивидуально.</p>
 
   <div class="video-preview">
-    <a class="video vertical video-cover" href="https://www.youtube.com/watch?v=zi2MvGEqhRE" aria-label="Смотреть видео: Расширенная детско-родительская консультация">
+    <a class="video vertical video-cover" href="https://space-consultation-video.pages.dev/deti-roditeli/index.m3u8" aria-label="Смотреть видео: Расширенная детско-родительская консультация">
       <img src="/img/video-posters/deti-roditeli.webp" width="720" height="1280" alt="" loading="lazy">
     </a>
-    <template><iframe class="video vertical" style="border:0" src="https://www.youtube-nocookie.com/embed/zi2MvGEqhRE?rel=0&amp;playsinline=1&amp;autoplay=1" title="Расширенная детско-родительская консультация" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></template>
+    <p class="video-error" role="status" hidden></p>
   </div>
 
   <h2>Для кого?</h2>
@@ -670,15 +670,68 @@
   })();
 </script>
 <script>
+  var hlsLibrary;
+  function loadHlsLibrary() {
+    if (!hlsLibrary) {
+      hlsLibrary = new Promise(function (resolve, reject) {
+        var script = document.createElement("script");
+        script.src = "https://space-consultation-video.pages.dev/player/hls-1.7.4.min.js";
+        script.onload = function () { resolve(window.Hls); };
+        script.onerror = function () {
+          hlsLibrary = null;
+          script.remove();
+          reject();
+        };
+        document.head.appendChild(script);
+      });
+    }
+    return hlsLibrary;
+  }
+
   document.querySelectorAll(".video-preview").forEach(function (preview) {
     var link = preview.querySelector(".video-cover");
-    var player = preview.querySelector("template").content;
+    var status = preview.querySelector(".video-error");
     link.addEventListener("click", function (event) {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      var iframe = player.firstElementChild.cloneNode(true);
-      preview.replaceWith(iframe);
-      iframe.focus();
+      var video = document.createElement("video");
+      var hls;
+      video.className = "video vertical";
+      video.controls = true;
+      video.playsInline = true;
+      video.poster = link.querySelector("img").src;
+      video.setAttribute("aria-label", link.getAttribute("aria-label"));
+      status.hidden = true;
+      link.replaceWith(video);
+      video.focus();
+
+      function showError() {
+        if (!video.isConnected) return;
+        video.replaceWith(link);
+        if (hls) hls.destroy();
+        status.textContent = "Видео не загрузилось. Попробуйте ещё раз.";
+        status.hidden = false;
+        link.focus();
+      }
+
+      function play() { video.play().catch(function () {}); }
+      video.addEventListener("error", showError, { once: true });
+      if (video.canPlayType("application/vnd.apple.mpegurl")) {
+        video.src = link.href;
+        play();
+        return;
+      }
+      loadHlsLibrary().then(function (Hls) {
+        if (!Hls || !Hls.isSupported()) {
+          showError();
+          return;
+        }
+        hls = new Hls({ maxBufferLength: 20 });
+        hls.on(Hls.Events.ERROR, function (_, data) { if (data.fatal) showError(); });
+        hls.on(Hls.Events.MANIFEST_PARSED, play);
+        hls.attachMedia(video);
+        hls.loadSource(link.href);
+      }).catch(showError);
     });
   });
 </script>
