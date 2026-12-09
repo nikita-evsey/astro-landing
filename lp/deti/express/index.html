@@ -266,6 +266,22 @@
   .cookie-yes:hover, .cookie-yes:focus-visible { background: #fff; outline: 3px solid rgba(250,247,241,.5); outline-offset: 3px; }
   .cookie-no { margin-top: 18px; font: inherit; font-size: 14px; background: none; border: 0; color: rgba(250,247,241,.75);
     text-decoration: underline; cursor: pointer; padding: 6px; }
+
+  .video-cover { position: relative; }
+  .video-cover img { display: block; width: 100%; height: auto; border-radius: inherit; }
+  .video-cover::after {
+    content: ""; position: absolute; inset: 0; margin: auto;
+    width: 0; height: 0; border-top: 11px solid transparent;
+    border-bottom: 11px solid transparent; border-left: 17px solid #fff;
+    filter: drop-shadow(0 1px 5px #000);
+    pointer-events: none;
+  }
+  .video-cover::before {
+    content: ""; position: absolute; inset: 0; margin: auto;
+    width: 60px; height: 60px; border-radius: 50%; background: rgba(28,43,74,.86);
+    pointer-events: none;
+  }
+  .video-cover:hover::before, .video-cover:focus-visible::before { background: #1c2b4a; }
 </style>
 </head>
 <body>
@@ -282,7 +298,12 @@
 
   <p>Часто говорят «меня никто не учил быть родителем». Эта консультация покажет самые важные моменты. Она покажет, как быть хорошим родителем именно для вашего ребенка, даже если что-то из этого будет противоречить «хорошей» книге, которая написана «для всех».</p>
 
-  <iframe class="video vertical" style="border:0" src="https://www.youtube-nocookie.com/embed/2oRrn2F4zDU?rel=0&amp;playsinline=1" title="Детская экспресс-консультация" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+  <div class="video-preview">
+    <a class="video vertical video-cover" href="https://www.youtube.com/watch?v=2oRrn2F4zDU" aria-label="Смотреть видео: Детская экспресс-консультация">
+      <img src="/img/video-posters/express.webp" width="720" height="1280" alt="" loading="lazy">
+    </a>
+    <template><iframe class="video vertical" style="border:0" src="https://www.youtube-nocookie.com/embed/2oRrn2F4zDU?rel=0&amp;playsinline=1&amp;autoplay=1" title="Детская экспресс-консультация" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></template>
+  </div>
 
   <h2>Для кого?</h2>
 
@@ -679,6 +700,19 @@
         click_id: id, event_id: "zap-" + id, campaign: src.utm_campaign || null, place: place });
     }, true);
   })();
+</script>
+<script>
+  document.querySelectorAll(".video-preview").forEach(function (preview) {
+    var link = preview.querySelector(".video-cover");
+    var player = preview.querySelector("template").content;
+    link.addEventListener("click", function (event) {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      var iframe = player.firstElementChild.cloneNode(true);
+      preview.replaceWith(iframe);
+      iframe.focus();
+    });
+  });
 </script>
 </body>
 </html>
