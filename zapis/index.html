@@ -405,7 +405,7 @@
             err.textContent = x.message; err.hidden = false; btn.disabled = false; label();
           });
       });
-      var intro = el("p", {}, ["Детская экспресс-консультация для родителей детей до 12 лет, звонок в Google Meet на " + P.minutes + " минут. Удобнее в Телеграме? ",
+      var intro = el("p", {}, ["Детская экспресс-консультация: звонок в Google Meet на " + P.minutes + " минут. Удобнее в Телеграме? ",
         el("a", { href: BOT + "?start=" + product + "_zapis", text: "Записаться в боте" }), "."]);
       show(intro, f);
       var saved = ""; try { saved = localStorage.getItem("astro_zapis") || ""; } catch (x) {}
