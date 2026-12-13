@@ -367,7 +367,7 @@
   .rv-prev { right: 72px; } .rv-next { right: 20px; }
   .rv-arr:hover:not(:disabled) { border-color: var(--blue); }
   .rv-arr:disabled { opacity: .35; cursor: default; }
-  .rv-track { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth;
+  .rv-track { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory;
     padding: 4px max(20px, calc((100% - 620px) / 2)) 12px; scroll-padding-inline: max(20px, calc((100% - 620px) / 2));
     scrollbar-width: none; overscroll-behavior-x: contain; }
   .rv-track::-webkit-scrollbar { display: none; }
@@ -405,14 +405,76 @@
     for (var k in extra || {}) d[k] = extra[k];
     (window.dataLayer = window.dataLayer || []).push(d);
   }
-  function step() { var c = track.querySelector(".rv-item"); return c ? c.getBoundingClientRect().width + 16 : 240; }
-  function arrows() {
-    prev.disabled = track.scrollLeft < 4;
-    next.disabled = track.scrollLeft + track.clientWidth > track.scrollWidth - 4;
+  var items = Array.from(track.querySelectorAll(".rv-item"));
+  var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var anchor = items[0], buffer = 0, scrollTimer, touching = false;
+  function snapLine() {
+    return track.getBoundingClientRect().left + parseFloat(getComputedStyle(track).paddingLeft);
   }
-  prev.addEventListener("click", function () { track.scrollBy({ left: -step() }); ev("review_scroll", null, { direction: "prev" }); });
-  next.addEventListener("click", function () { track.scrollBy({ left: step() }); ev("review_scroll", null, { direction: "next" }); });
-  track.addEventListener("scroll", arrows, { passive: true }); window.addEventListener("resize", arrows); arrows();
+  function nearest() {
+    var line = snapLine();
+    return items.reduce(function (a, b) {
+      return Math.abs(a.getBoundingClientRect().left - line) <= Math.abs(b.getBoundingClientRect().left - line) ? a : b;
+    });
+  }
+  function recenter(item) {
+    anchor = item;
+    // Keep the original media and controls mounted while cycling the visual order.
+    var first = items.indexOf(item) - buffer;
+    items.forEach(function (card, index) {
+      card.style.order = (index - first + items.length) % items.length;
+    });
+    track.scrollBy({ left: item.getBoundingClientRect().left - snapLine(), behavior: "instant" });
+  }
+  function settle() {
+    clearTimeout(scrollTimer);
+    if (touching) return;
+    if (!buffer) {
+      prev.disabled = track.scrollLeft < 1;
+      next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 1;
+      return;
+    }
+    var item = nearest();
+    if (item !== anchor) recenter(item);
+  }
+  function measure() {
+    var gap = parseFloat(getComputedStyle(track).columnGap);
+    var visible = Math.ceil((track.clientWidth + gap) / (items[0].getBoundingClientRect().width + gap));
+    var available = Math.max(0, items.length - visible);
+    buffer = Math.min(2, Math.floor(available / 2));
+    if (buffer) {
+      prev.disabled = next.disabled = false;
+      recenter(anchor);
+    } else {
+      items.forEach(function (item) { item.style.removeProperty("order"); });
+      settle();
+    }
+  }
+  function move(direction) {
+    var index = items.indexOf(nearest());
+    var target = buffer ? items[(index + direction + items.length) % items.length] : items[index + direction];
+    if (!target) return;
+    track.scrollBy({ left: target.getBoundingClientRect().left - snapLine(), behavior: reducedMotion.matches ? "instant" : "smooth" });
+    ev("review_scroll", null, { direction: direction < 0 ? "prev" : "next" });
+  }
+  prev.addEventListener("click", function () { move(-1); });
+  next.addEventListener("click", function () { move(1); });
+  if ("onscrollend" in track) {
+    track.addEventListener("scrollend", settle);
+  } else {
+    function scheduleSettle() {
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(settle, 140);
+    }
+    track.addEventListener("scroll", scheduleSettle, { passive: true });
+    track.addEventListener("touchstart", function () { touching = true; }, { passive: true });
+    ["touchend", "touchcancel"].forEach(function (event) {
+      track.addEventListener(event, function () { touching = false; scheduleSettle(); }, { passive: true });
+    });
+  }
+  measure();
+  if ("ResizeObserver" in window) new ResizeObserver(measure).observe(track);
+  else window.addEventListener("resize", measure);
 
   var videos = [].slice.call(root.querySelectorAll("video"));
   videos.forEach(function (v) {
