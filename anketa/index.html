@@ -579,6 +579,13 @@
         .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || "Ошибка"); return j; }); });
     }
     function fail(msg) { clear(); root.appendChild(el("h1", { text: "Анкета перед консультацией" })); root.appendChild(el("p", { class: "ak-err", text: msg })); }
+    function activity(event) {
+      if (state.cab && !state.cab.admin) api("/activity", { id: state.item ? state.item.id : undefined, event: event }).catch(function () {});
+    }
+    root.addEventListener("click", function (event) {
+      var control = event.target.closest && event.target.closest("a[href], button, summary, [role=button], [role=link]");
+      if (control && !control.disabled && control.getAttribute("aria-disabled") !== "true") activity("anketa_control_click");
+    }, true);
     function when(s) {
       if (!s) return "";
       var d = new Date(s.replace(" ", "T") + "Z");
@@ -2510,7 +2517,7 @@
     function renderForm() {
       var it = state.item; clear();
       setTitle(pname(state.data) || (it.kind === "relative" ? it.label : ""));
-      root.appendChild(el("button", { class: "ak-link", text: "← Все анкеты", onclick: function () { flush().then(showCabinet); } }));
+      root.appendChild(el("button", { class: "ak-link", text: "← Все анкеты", onclick: function () { activity("anketa_cabinet_back"); flush().then(showCabinet); } }));
       root.appendChild(el("h1", { text: it.label }));
       root.appendChild(el("p", { class: "ak-muted", text: it.cabinet.product + (it.cabinet.deadline ? " · заполнить до " + it.cabinet.deadline.text : "") }));
       if (it.status === "sent") root.appendChild(el("p", { class: "ak-ok", text: "Анкета отправлена " + when(it.submitted_at) + ". Она остаётся открытой: вспомнили событие или узнали дату у родных – допишите здесь. Правки сохраняются сами, Никита получит уведомление." }));
@@ -2533,7 +2540,13 @@
           if (newStyle && window.innerWidth <= 640) {
             var holder = el("div", { class: "wide ak-tree-open" });
             var ob = el("button", { type: "button", class: "ak-btn ghost", text: "Показать семейное древо" });
-            state.treeOpen = function () { if (!holder.firstChild || holder.firstChild !== ob) return; holder.removeChild(ob); holder.appendChild(treeField(f)); state.treeOpen = null; };
+            state.treeOpen = function () {
+              if (holder.firstChild !== ob) return;
+              holder.removeChild(ob);
+              holder.appendChild(treeField(f));
+              state.treeOpen = null;
+              activity("anketa_tree_open");
+            };
             ob.onclick = function () { state.treeOpen(); };
             holder.appendChild(ob); form.appendChild(holder);
           } else form.appendChild(treeField(f));
@@ -2608,6 +2621,7 @@
       var err = document.getElementById("ak-err"); err.textContent = "";
       var bl = blockers();
       if (bl.length) {
+        activity("anketa_submit_blocked");
         state.tried = true;
         (state.catDraws || []).forEach(function (fn) { fn(); });
         if (state.kinRefresh) state.kinRefresh();
@@ -2650,9 +2664,9 @@
 <footer class="foot dark"><div class="in">
   <div class="row">
     <div class="name">Никита Евсей<small>Астрологические консультации о детях и деньгах</small></div>
-    <a class="btn" href="https://t.me/astrotherapiest_bot?start=site_footer">Записаться в Телеграме&nbsp;→</a>
+    <a class="btn" href="https://t.me/astrotherapiest_bot?start=site_footer" target="_blank" rel="noopener">Записаться в Телеграме&nbsp;→</a>
   </div>
-  <div class="social"><a href="https://instagram.com/nikita.evsey.space" aria-label="Instagram"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a><a href="https://www.youtube.com/@NikitaEvseyAstrologer" aria-label="YouTube"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor" stroke="none"/></svg></a><a href="https://t.me/astrotherapiest_bot?start=site_footer" aria-label="Telegram"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M21 4 3 11l6 2.2M21 4l-3 16-9-6.8M21 4 9 13.2V19l3.2-3.4"/></svg></a></div>
+  <div class="social"><a href="https://instagram.com/nikita.evsey.space" aria-label="Instagram"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a><a href="https://www.youtube.com/@NikitaEvseyAstrologer" aria-label="YouTube"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor" stroke="none"/></svg></a><a href="https://t.me/astrotherapiest_bot?start=site_footer" target="_blank" rel="noopener" aria-label="Telegram"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M21 4 3 11l6 2.2M21 4l-3 16-9-6.8M21 4 9 13.2V19l3.2-3.4"/></svg></a></div>
   <nav><a href="/deti/">Дети</a><a href="/dengi/">Деньги</a><a href="/rekti/">Ректификация</a><a href="/obo-mne/">Обо мне</a><a href="/deti/koleso/">«Колесо»</a></nav>
   <div class="legal">
     <span>© 2026 Никита Евсей · astrotherapiest.com</span>

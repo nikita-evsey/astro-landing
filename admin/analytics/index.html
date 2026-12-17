@@ -320,6 +320,8 @@
       <tr><th scope="row">Видеоотзыв досмотрен</th><td><code>review_complete</code></td><td><code>review_complete</code></td><td><code>review_complete</code></td><td>—</td></tr>
       <tr><th scope="row">Открыт скриншот отзыва</th><td><code>review_open</code></td><td><code>review_open</code></td><td><code>review_open</code></td><td>—</td></tr>
       <tr><th scope="row">Нажата стрелка карусели отзывов</th><td><code>review_scroll</code></td><td><code>review_scroll</code></td><td><code>review_scroll</code></td><td>—</td></tr>
+      <tr><th scope="row">Нажата ссылка, кнопка или интерактивный элемент сайта</th><td><code>site_click</code></td><td><code>site_click</code></td><td><code>site_click</code></td><td>—</td></tr>
+      <tr><th scope="row">Нажат баннер «Колесо» на главной</th><td><code>pro_bono_banner_click</code></td><td><code>pro_bono_banner_click</code></td><td><code>pro_bono_banner_click</code></td><td>—</td></tr>
     </tbody></table>
     </div>
   </section>
@@ -338,7 +340,7 @@
       <tr><th scope="row">Подтверждено время звонка</th><td><code>schedule</code></td><td><code>schedule_call</code></td><td><code>schedule_call</code></td><td><code>schedule_call</code></td></tr>
       <tr><th scope="row">Время второго звонка (детско-родительская)</th><td><code>schedule_2</code></td><td><code>schedule_second_call</code></td><td><code>schedule_second_call</code></td><td><code>schedule_second_call</code></td></tr>
       <tr><th scope="row">Все анкеты отправлены</th><td><code>anketa_sent</code></td><td><code>anketa_sent</code></td><td><code>anketa_sent</code></td><td><code>anketa_sent</code></td></tr>
-      <tr><th scope="row">Запись pro bono (промокод free, без оплаты)</th><td><code>pro_bono</code></td><td><code>pro_bono</code></td><td><code>pro_bono</code></td><td>—</td></tr>
+      <tr><th scope="row">Подтверждена бесплатная запись по промокоду (без счёта и оплаты)</th><td><code>pro_bono</code></td><td><code>pro_bono</code></td><td><code>pro_bono</code></td><td>—</td></tr>
       <tr><th scope="row">Счёт не создался</th><td><code>invoice_failed</code></td><td><code>invoice_failed</code></td><td><code>invoice_failed</code></td><td>—</td></tr>
       <tr><th scope="row">Оплата не прошла</th><td><code>payment_failed</code></td><td><code>payment_failed</code></td><td><code>payment_failed</code></td><td>—</td></tr>
     </tbody></table>
@@ -394,6 +396,12 @@
     <div class="event-scroll" tabindex="0" role="region" aria-label="Кабинет анкет">
     <table><thead><tr><th scope="col">Что произошло</th><th scope="col">Событие бота</th><th scope="col">GA4</th><th scope="col">Яндекс Метрика</th><th scope="col">Meta</th></tr></thead><tbody>
       <tr><th scope="row">Открыл кабинет анкет</th><td><code>anketa_open</code></td><td><code>anketa_open</code></td><td><code>anketa_open</code></td><td>—</td></tr>
+      <tr><th scope="row">Открылась отдельная анкета</th><td><code>anketa_item_open</code></td><td><code>anketa_item_open</code></td><td><code>anketa_item_open</code></td><td>—</td></tr>
+      <tr><th scope="row">Нажата кнопка или ссылка в анкете или кабинете</th><td><code>anketa_control_click</code></td><td><code>anketa_control_click</code></td><td><code>anketa_control_click</code></td><td>—</td></tr>
+      <tr><th scope="row">Нажата кнопка «Все анкеты»</th><td><code>anketa_cabinet_back</code></td><td><code>anketa_cabinet_back</code></td><td><code>anketa_cabinet_back</code></td><td>—</td></tr>
+      <tr><th scope="row">Развёрнуто семейное древо</th><td><code>anketa_tree_open</code></td><td><code>anketa_tree_open</code></td><td><code>anketa_tree_open</code></td><td>—</td></tr>
+      <tr><th scope="row">Попытка отправки дошла до проверки сервера</th><td><code>anketa_submit_attempt</code></td><td><code>anketa_submit_attempt</code></td><td><code>anketa_submit_attempt</code></td><td>—</td></tr>
+      <tr><th scope="row">Отправку остановили незаполненные обязательные разделы</th><td><code>anketa_submit_blocked</code></td><td><code>anketa_submit_blocked</code></td><td><code>anketa_submit_blocked</code></td><td>—</td></tr>
       <tr><th scope="row">Начал заполнять анкету</th><td><code>anketa_draft</code></td><td><code>anketa_draft</code></td><td><code>anketa_draft</code></td><td>—</td></tr>
       <tr><th scope="row">Отправил одну анкету</th><td><code>anketa_submit</code></td><td><code>anketa_submit</code></td><td><code>anketa_submit</code></td><td>—</td></tr>
     </tbody></table>
