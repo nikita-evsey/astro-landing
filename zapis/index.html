@@ -517,8 +517,9 @@
           msg ? el("p", { class: "zp-err", role: "alert", text: msg }) : null,
           el("p", { text: kind + " – не раньше " + s.earliest + ". Звонок " + v.minutes + " минут в Google Meet." }),
           el("div", { class: "zp-field" }, [el("label", { text: "Время показано по поясу" }), sel]), box,
-          callNo === 1 && v.anketa_url ? el("p", { class: "zp-muted", style: "margin-top:22px" }, ["И не забудьте ", el("a", { href: v.anketa_url, text: "анкету" }),
-            v.anketa_deadline ? " – заполните до " + v.anketa_deadline + "." : ".", " Без неё консультация не состоится."]) : null,
+          callNo === 1 && v.anketa_url ? (v.anketa_done ? el("p", { class: "zp-muted", style: "margin-top:22px", text: "Анкета уже у Никиты – спасибо! Осталось выбрать время." })
+            : el("p", { class: "zp-muted", style: "margin-top:22px" }, ["И не забудьте ", el("a", { href: v.anketa_url, text: "анкету" }),
+              v.anketa_deadline ? " – заполните до " + v.anketa_deadline + "." : ".", " Без неё консультация не состоится."])) : null,
           callNo === 2 ? el("button", { class: "zp-link", type: "button", text: "← К записи", onclick: function () { booked(v, head); } }) : null];
         show.apply(null, parts);
         if (!s.days.length) {
@@ -569,6 +570,9 @@
         : el("p", { text: "Ссылка на звонок – в приглашении Google Календаря, и я пришлю её на почту за час до начала." });
     }
     function anketaPart(v) {
+      if (v.anketa_done) return [el("p", { class: "zp-done", style: "margin-top:28px", text: "Анкета получена ✓" }),
+        el("p", { text: "Спасибо! Она остаётся открытой – если вспомните что-то ещё, допишите по той же ссылке." }),
+        v.anketa_url ? el("a", { class: "zp-link", href: v.anketa_url, text: "Открыть анкету" }) : null];
       return [el("p", { class: "zp-done", style: "margin-top:28px", text: "Следующий шаг – анкета" }),
         el("p", {}, ["В ней даты рождения и ваши вопросы – по ним Никита готовится к " + (v.minutes ? "звонку" : "расчёту") + ". Заполните, пожалуйста, " +
           (v.anketa_deadline ? "до " + v.anketa_deadline : "в ближайшие 3 дня") + ". ", el("b", { text: "Без анкеты консультация не состоится." }), " Черновик сохраняется сам."]),
