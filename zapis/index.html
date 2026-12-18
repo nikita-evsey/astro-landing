@@ -384,7 +384,7 @@
         el("div", { class: "zp-hp", "aria-hidden": "true" }, [hp]),
         el("div", { class: "zp-field" }, [el("label", { class: "zp-check", for: "zp-consent" }, [consent, el("span", {}, ["Я принимаю ", el("a", { href: "/oferta/", target: "_blank", text: "оферту" }), " и ", el("a", { href: "/privacy/", target: "_blank", text: "политику конфиденциальности" })])])]),
         err, btn,
-        el("p", { class: "zp-muted", text: "Оплата – на странице платёжного сервиса lava.top, можно в удобной валюте. После оплаты вы вернётесь сюда и выберете время звонка, а даты рождения ребёнка и родителей укажете в анкете." }),
+        el("p", { class: "zp-muted", text: "Принимаем карты любых стран, а также российские карты и СБП – способ оплаты выберете на следующем шаге. Оплата – на странице платёжного сервиса lava.top. После оплаты вы вернётесь сюда и выберете время звонка, а даты рождения ребёнка и родителей укажете в анкете." }),
       ]);
       f.addEventListener("submit", function (e) {
         e.preventDefault();
@@ -393,12 +393,13 @@
           : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim()) ? [email, "Похоже, в адресе почты опечатка."]
           : !consent.checked ? [consent, "Нужно согласие с офертой и политикой конфиденциальности."] : null;
         if (bad) { err.textContent = bad[1]; err.hidden = false; bad[0].focus(); return; }
-        btn.disabled = true; btn.textContent = "Создаю счёт…";
-        call("POST", "/order", { product: product, name: name.value, email: email.value, urgent: urgent.checked, consent: true, tz: browserTz(), website: hp.value, click: clickData(product) })
+        btn.disabled = true; btn.textContent = "Оформляю заказ…";
+        call("POST", "/order", { product: product, name: name.value, email: email.value, urgent: urgent.checked, consent: true, tz: browserTz(), website: hp.value, click: clickData(product), choose: true })
           .then(function (r) {
             setToken(r.t);
             try { localStorage.setItem("astro_zapis", r.t); } catch (x) {}
-            location.href = r.payment_url;
+            // Дальше – выбор способа оплаты на странице заказа (или сразу оплата, если выбора нет).
+            if (r.payment_url) location.href = r.payment_url; else load();
           })
           .catch(function (x) {
             if (x.data && x.data.t) { setToken(x.data.t); return load(); }
@@ -421,11 +422,16 @@
       try { localStorage.setItem("astro_zapis", token); } catch (x) {}
       var head = el("p", { class: "zp-muted", text: v.title + (v.urgent ? ", срочно" : "") + " · $" + v.amount + " · " + v.email });
       if (v.status === "new") {
+        // Способ оплаты (2026-12-18): карта любой страны ($) или карта РФ / СБП (₽) – отдельные счета lava.top.
+        var methods = [payBtn("USD", "Картой любой страны – $" + v.amount + " →"),
+          v.amount_rub ? payBtn("RUB", "Картой РФ или СБП – " + v.amount_rub + " ₽ →", true) : null];
+        if (!v.payment_url && !v.payment_url_rub) return show(el("p", { class: "zp-done", text: "Как вам удобнее оплатить?" }), head,
+          methods[0], methods[1], el("p", { class: "zp-muted", text: "Оплата – на странице платёжного сервиса lava.top. После оплаты вы вернётесь сюда и выберете время звонка." }));
         // Вернулись с оплаты или открыли ссылку из письма: каждые 5 секунд проверяем оплату (2 минуты), дальше – по кнопке.
         if (polls < 24) setTimeout(function () { polls++; load(true); }, polls ? 5000 : 1500);
         return show(el("p", { class: "zp-done", text: "Ожидаю оплату" }), head,
-          el("p", { text: "Если вы уже оплатили, страница обновится сама через несколько секунд. Если нет – оплатите по кнопке ниже." }),
-          v.payment_url ? el("a", { class: "zp-btn", href: v.payment_url, text: "Оплатить $" + v.amount + " →" }) : retryBtn("Создать счёт"),
+          el("p", { text: "Если вы уже оплатили, страница обновится сама через несколько секунд. Если нет – оплатите удобным способом." }),
+          methods[0], methods[1],
           el("button", { class: "zp-link", type: "button", text: "Я оплатил(а) – проверить", onclick: function () { polls = 0; load(true); } }));
       }
       if (v.status === "failed") return show(el("p", { class: "zp-done", text: "Оплата не прошла" }), head,
@@ -436,11 +442,20 @@
       if (!v.calendar) return show(el("p", { class: "zp-done", text: "Оплата получена ✓" }), head, el("p", { text: "Никита напишет вам на почту, чтобы согласовать время звонка." }));
       return picker(v, head);
     }
+    function payBtn(currency, text, light) {
+      var b = el("button", { class: "zp-btn" + (light ? " zp-light" : ""), type: "button", text: text });
+      b.addEventListener("click", function () {
+        b.disabled = true;
+        call("POST", "/pay", { t: token, currency: currency }).then(function (r) { location.href = r.payment_url; },
+          function (e) { b.disabled = false; alert(e.message); });
+      });
+      return b;
+    }
     function retryBtn(text) {
       var b = el("button", { class: "zp-btn", type: "button", text: text + " →" });
       b.addEventListener("click", function () {
         b.disabled = true;
-        call("POST", "/retry", { t: token }).then(function (r) { setToken(r.t); location.href = r.payment_url; },
+        call("POST", "/retry", { t: token, choose: true }).then(function (r) { setToken(r.t); polls = 0; if (r.payment_url) location.href = r.payment_url; else load(); },
           function (e) { b.disabled = false; if (e.data && e.data.t) setToken(e.data.t); alert(e.message); });
       });
       return b;
