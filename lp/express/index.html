@@ -613,11 +613,12 @@
   <p>Выберите удобное время в боте или на сайте. Данные для разбора (даты рождения) уточню в анкете после записи.</p>
 
   <div class="cta-block">
-    <div class="cta-price">$9<small>за детскую экспресс-консультацию</small></div>
+    <div class="cta-price">$9<small>за детскую экспресс-консультацию</small><small class="cta-note">На этапе оплаты можно будет выбрать другую валюту</small></div>
     <a class="cta" id="cta" href="https://t.me/astrotherapiest_bot" target="_blank" rel="noopener">Записаться в Телеграме&nbsp;→</a>
   </div>
-  <!-- Запись без Телеграма (2026-12-09): форма на /zapis/, сервер – бот (src/web.js). Адрес абсолютный: относительные ссылки на /lp/ вырезаются. -->
+  <!-- Запись без Телеграма (2026-12-09; с 2026-12-18 и на основной странице): форма на /zapis/, сервер – бот (src/web.js). Адрес абсолютный: относительные ссылки на /lp/ вырезаются. -->
   <style>
+    .cta-price .cta-note { margin-top: 10px; font-size: 14px; }
     .cta-web { text-align: right; font-size: 16px; margin: 10px 24px 0; }
     @media (max-width: 640px) { .cta-web { text-align: center; margin: 12px 0 0; } }
   </style>
@@ -643,7 +644,6 @@
       });
     })();
   </script>
-
   <p class="note">Если астрология не вписывается в вашу картину мира – это нормально, на свете есть много других источников информации, к которым можно обращаться.</p>
 
 
