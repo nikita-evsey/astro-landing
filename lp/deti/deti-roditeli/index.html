@@ -233,6 +233,9 @@
   .cta-block { display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; padding: 20px 24px; background: #fff; border: 1px solid var(--rule); border-radius: 14px; }
   .cta-price { font-family: "Prata", Georgia, serif; font-size: 36px; line-height: 1; color: #1C2B4A; }
   .cta-price small { display: block; font-family: "Golos Text", sans-serif; font-size: 15px; color: var(--muted); margin-top: 8px; }
+  .cta-price small.cta-note { font-size: 14px; margin-top: 10px; }
+  .cta-web { text-align: right; font-size: 16px; margin: 10px 24px 0; }
+  @media (max-width: 640px) { .cta-web { text-align: center; margin: 12px 0 0; } }
   .cta { display: inline-block; font-size: 17px; padding: 14px 28px; border-radius: 999px; }
 
   @media (max-width: 600px) {
@@ -579,12 +582,33 @@
 
   <h2>С чего начать</h2>
 
-  <p>Выберите удобное время в боте. Даты и время рождения ребёнка и родителей и анкету для ректификации уточню уже в Телеграме.</p>
+  <p>Выберите удобное время в боте или на сайте. Даты и время рождения ребёнка и родителей и анкету для ректификации уточню в анкете после записи.</p>
 
   <div class="cta-block">
-    <div class="cta-price">$499<small>за консультацию</small></div>
+    <div class="cta-price">$499<small>за консультацию</small><small class="cta-note">На этапе оплаты можно будет выбрать другую валюту</small></div>
     <a class="cta" id="cta" href="https://t.me/astrotherapiest_bot" target="_blank" rel="noopener">Записаться в Телеграме&nbsp;→</a>
   </div>
+  <p class="cta-web"><a id="cta-web" href="https://astrotherapiest.com/zapis/?p=deti-roditeli">Записаться без Телеграма</a></p>
+  <script>
+    (function () {
+      var a = document.getElementById("cta-web");
+      if (!a) return;
+      a.addEventListener("click", function () {
+        var abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789", id = "", r = new Uint8Array(10), src = {};
+        crypto.getRandomValues(r);
+        for (var i = 0; i < 10; i++) id += abc[r[i] % 62];
+        try {
+          src = JSON.parse(sessionStorage.getItem("astro_src") || "{}") || {};
+          sessionStorage.setItem("astro_zapis_from", location.origin + location.pathname);
+          // Согласие на cookie – как его видит баннер этой страницы (astroConsent: all / necessary / auto вне ЕС).
+          sessionStorage.setItem("astro_zapis_consent", window.astroConsent ? astroConsent() : localStorage.getItem("astro_consent") || "");
+        } catch (e) {}
+        a.href = "/zapis/?p=deti-roditeli&k=" + id;
+        (window.dataLayer = window.dataLayer || []).push({ event: "button_zapisatsia", product: "deti-roditeli", value: 499, currency: "USD",
+          click_id: id, event_id: "zap-" + id, campaign: src.utm_campaign || null, place: "web" });
+      });
+    })();
+  </script>
 
   <p class="note">Если астрология не вписывается в вашу картину мира – это нормально, на свете есть много других источников информации, к которым можно обращаться.</p>
 

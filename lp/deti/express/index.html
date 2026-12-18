@@ -233,6 +233,9 @@
   .cta-block { display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; padding: 20px 24px; background: #fff; border: 1px solid var(--rule); border-radius: 14px; }
   .cta-price { font-family: "Prata", Georgia, serif; font-size: 36px; line-height: 1; color: #1C2B4A; }
   .cta-price small { display: block; font-family: "Golos Text", sans-serif; font-size: 15px; color: var(--muted); margin-top: 8px; }
+  .cta-price small.cta-note { font-size: 14px; margin-top: 10px; }
+  .cta-web { text-align: right; font-size: 16px; margin: 10px 24px 0; }
+  @media (max-width: 640px) { .cta-web { text-align: center; margin: 12px 0 0; } }
   .cta { display: inline-block; font-size: 17px; padding: 14px 28px; border-radius: 999px; }
 
   @media (max-width: 600px) {
@@ -614,15 +617,8 @@
     <div class="cta-price">$9<small>за детскую экспресс-консультацию</small><small class="cta-note">На этапе оплаты можно будет выбрать другую валюту</small></div>
     <a class="cta" id="cta" href="https://t.me/astrotherapiest_bot" target="_blank" rel="noopener">Записаться в Телеграме&nbsp;→</a>
   </div>
-  <!-- Запись без Телеграма (2026-12-09; с 2026-12-18 и на основной странице): форма на /zapis/, сервер – бот (src/web.js). Адрес абсолютный: относительные ссылки на /lp/ вырезаются. -->
-  <style>
-    .cta-price .cta-note { margin-top: 10px; font-size: 14px; }
-    .cta-web { text-align: right; font-size: 16px; margin: 10px 24px 0; }
-    @media (max-width: 640px) { .cta-web { text-align: center; margin: 12px 0 0; } }
-  </style>
   <p class="cta-web"><a id="cta-web" href="https://astrotherapiest.com/zapis/?p=express">Записаться без Телеграма</a></p>
   <script>
-    // Клик -> button_zapisatsia (place: web) с id клика, как у кнопки в бота; id и страница передаются в форму записи.
     (function () {
       var a = document.getElementById("cta-web");
       if (!a) return;

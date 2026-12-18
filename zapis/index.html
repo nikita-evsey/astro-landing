@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Запись без Телеграма</title>
-<meta name="description" content="Запись на детскую экспресс-консультацию без Телеграма: оплата, выбор времени звонка и анкета на сайте.">
+<meta name="description" content="Запись на консультацию без Телеграма: оплата, выбор времени звонка и анкета на сайте.">
 <!-- Сайт пока скрыт от поисковиков: убрать строку ниже перед запуском -->
 <meta name="robots" content="noindex, nofollow">
 
 <!-- Превью при пересылке ссылки (Telegram, WhatsApp, Facebook). Картинки 1200×630 делает og.py -->
 <meta property="og:type" content="website">
 <meta property="og:title" content="Запись без Телеграма">
-<meta property="og:description" content="Запись на детскую экспресс-консультацию без Телеграма: оплата, выбор времени звонка и анкета на сайте.">
+<meta property="og:description" content="Запись на консультацию без Телеграма: оплата, выбор времени звонка и анкета на сайте.">
 <meta property="og:image" content="https://astrotherapiest.com/img/og/home.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -211,6 +211,9 @@
   .cta-block { display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; padding: 20px 24px; background: #fff; border: 1px solid var(--rule); border-radius: 14px; }
   .cta-price { font-family: "Prata", Georgia, serif; font-size: 36px; line-height: 1; color: #1C2B4A; }
   .cta-price small { display: block; font-family: "Golos Text", sans-serif; font-size: 15px; color: var(--muted); margin-top: 8px; }
+  .cta-price small.cta-note { font-size: 14px; margin-top: 10px; }
+  .cta-web { text-align: right; font-size: 16px; margin: 10px 24px 0; }
+  @media (max-width: 640px) { .cta-web { text-align: center; margin: 12px 0 0; } }
   .cta { display: inline-block; font-size: 17px; padding: 14px 28px; border-radius: 999px; }
 
   @media (max-width: 600px) {
@@ -269,7 +272,8 @@
 <main>
 
   <style>
-    /* Запись без Телеграма (2026-12-09): форма → оплата lava.top → выбор времени → анкета. Сервер – бот (src/web.js).
+    /* Запись без Телеграма (2026-12-09; с 2026-12-18 – все консультации, ?p=<консультация>): форма → способ оплаты → lava.top →
+       выбор времени (у детско-родительской – два звонка; у ректификации звонка нет) → анкета. Сервер – бот (src/web.js).
        Страница без счётчиков: в адресе личная ссылка на заказ (?t=…). События шагов присылает сервер. */
     .zp-muted { color: var(--muted); font-size: 16px; }
     .zp-card { background: #fff; border: 1px solid var(--rule); border-radius: 14px; padding: 22px 22px 6px; margin: 24px 0; }
@@ -299,7 +303,7 @@
     @media (max-width: 420px) { .zp-grid.zp-times { grid-template-columns: repeat(3, minmax(0, 1fr)); } .zp-card { padding: 18px 16px 4px; } }
   </style>
 
-  <h1>Запись на детскую экспресс-консультацию</h1>
+  <h1 id="zp-title">Запись на консультацию</h1>
   <div id="zp" aria-live="polite"><p class="zp-muted">Загружаю…</p></div>
   <noscript><p>Для записи включите JavaScript в браузере или запишитесь в Телеграме: <a href="https://t.me/astrotherapiest_bot" target="_blank" rel="noopener">@astrotherapiest_bot</a>.</p></noscript>
 
@@ -307,7 +311,7 @@
   (function () {
     var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
     var API = LOCAL ? location.origin + "/web/api" : "https://astrotherapiest-bot.nik-yevsey.workers.dev/web/api";
-    var PRODUCTS = { express: { title: "Детская экспресс-консультация", price: 9, urgent: 14, minutes: 30 } };
+    var TITLE = document.getElementById("zp-title");
     var BOT = "https://t.me/astrotherapiest_bot";
     var root = document.getElementById("zp");
     var q = new URLSearchParams(location.search);
@@ -360,8 +364,15 @@
     }
 
     // ---------- форма ----------
+    // Описание консультации (название, цены, длительность, дети) – с сервера: один источник с ботом (products.js).
     function form() {
-      var product = PRODUCTS[q.get("p")] ? q.get("p") : "express", P = PRODUCTS[product];
+      var product = /^[a-z-]{2,30}$/.test(q.get("p") || "") ? q.get("p") : "express";
+      call("GET", "/product?p=" + encodeURIComponent(product)).then(function (P) { formFor(P); },
+        function (e) { fail(e.status === 404 ? "Такой консультации нет. Выберите консультацию на сайте." : e.message); });
+    }
+    function formFor(P) {
+      var product = P.product;
+      TITLE.textContent = "Запись: " + P.title;
       var err = el("p", { class: "zp-err", role: "alert", hidden: true });
       var name = el("input", { class: "zp-input", id: "zp-name", name: "name", autocomplete: "given-name", maxlength: "80", required: true });
       var email = el("input", { class: "zp-input", id: "zp-email", name: "email", type: "email", autocomplete: "email", inputmode: "email", maxlength: "254", required: true });
@@ -370,21 +381,42 @@
       var consent = el("input", { type: "checkbox", id: "zp-consent", required: true });
       var hp = el("input", { name: "website", tabindex: "-1", autocomplete: "off" });
       var btn = el("button", { class: "zp-btn", type: "submit" });
-      function label() { btn.textContent = "Перейти к оплате $" + (urgent.checked ? P.urgent : P.price) + " →"; }
-      normal.addEventListener("change", label); urgent.addEventListener("change", label); label();
+      // Детско-родительская: сколько детей и был ли экспресс (его стоимость засчитывается).
+      var kids = P.kids ? el("select", { class: "zp-input", id: "zp-kids", name: "kids" }) : null;
+      if (kids) [1, 2, 3, 4].forEach(function (n) { kids.appendChild(el("option", { value: String(n), text: String(n) })); });
+      var express = P.kids ? el("input", { type: "checkbox", id: "zp-express" }) : null;
+      function total(u) {
+        var a = u ? P.urgent : P.price;
+        if (P.kids) a += (Number(kids.value) - 1) * (u ? P.extra_kid_urgent : P.extra_kid) - (express.checked ? P.express_credit : 0);
+        return a;
+      }
+      var normalPrice = el("span"), urgentPrice = el("span");
+      function label() {
+        normalPrice.textContent = "Обычная – $" + total(false); urgentPrice.textContent = "Срочная – $" + total(true);
+        btn.textContent = "Перейти к оплате $" + total(urgent.checked) + " →";
+      }
+      [normal, urgent, kids, express].forEach(function (x) { if (x) x.addEventListener("change", label); });
+      var whenN = P.minutes ? "звонок не раньше " + fromToday(21) : (P.terms && P.terms.normal) || "";
+      var whenU = P.minutes ? "Звонок с " + fromToday(7) : (P.terms && P.terms.urgent) || "";
+      label();
       var f = el("form", { class: "zp-card", novalidate: true }, [
         el("div", { class: "zp-field" }, [el("label", { for: "zp-name", text: "Как к вам обращаться" }), name]),
         el("div", { class: "zp-field" }, [el("label", { for: "zp-email", text: "Почта" }), email,
-          el("p", { class: "zp-muted", style: "margin:6px 0 0", text: "На неё придут чек, ссылка на выбор времени, приглашение в Google Meet и анкета." })]),
+          el("p", { class: "zp-muted", style: "margin:6px 0 0", text: P.minutes ? "На неё придут чек, ссылка на выбор времени, приглашение в Google Meet и анкета." : "На неё придут чек и ссылка на анкету." })]),
+        kids ? el("div", { class: "zp-field" }, [el("label", { for: "zp-kids", text: "Сколько детей разбираем" }), kids,
+          el("p", { class: "zp-muted", style: "margin:6px 0 0", text: "Первый входит в цену, каждый следующий – +$" + P.extra_kid + " (в срочной – +$" + P.extra_kid_urgent + ")." })]) : null,
+        express ? el("div", { class: "zp-field" }, [el("label", { class: "zp-check", for: "zp-express" }, [express,
+          el("span", { text: "Я уже был(а) на детской экспресс-консультации – засчитать её $" + P.express_credit })])]) : null,
         el("div", { class: "zp-field", role: "radiogroup", "aria-labelledby": "zp-when" }, [
           el("span", { class: "zp-legend", id: "zp-when", text: "Когда" }),
-          el("label", { class: "zp-opt" }, [normal, el("span", {}, ["Обычная – $" + P.price, el("small", { text: "звонок не раньше " + fromToday(21) })])]),
-          el("label", { class: "zp-opt" }, [urgent, el("span", {}, ["Срочная – $" + P.urgent, el("small", { text: "Звонок с " + fromToday(7) })])]),
+          el("label", { class: "zp-opt" }, [normal, el("span", {}, [normalPrice, el("small", { text: whenN })])]),
+          el("label", { class: "zp-opt" }, [urgent, el("span", {}, [urgentPrice, el("small", { text: whenU })])]),
         ]),
         el("div", { class: "zp-hp", "aria-hidden": "true" }, [hp]),
         el("div", { class: "zp-field" }, [el("label", { class: "zp-check", for: "zp-consent" }, [consent, el("span", {}, ["Я принимаю ", el("a", { href: "/oferta/", target: "_blank", text: "оферту" }), " и ", el("a", { href: "/privacy/", target: "_blank", text: "политику конфиденциальности" })])])]),
         err, btn,
-        el("p", { class: "zp-muted", text: "Принимаем карты любых стран, а также российские карты и СБП – способ оплаты выберете на следующем шаге. Оплата – на странице платёжного сервиса lava.top. После оплаты вы вернётесь сюда и выберете время звонка, а даты рождения ребёнка и родителей укажете в анкете." }),
+        el("p", { class: "zp-muted", text: "Принимаем карты любых стран, а также российские карты и СБП – способ оплаты выберете на следующем шаге. Оплата – на странице платёжного сервиса lava.top. " +
+          (P.minutes ? "После оплаты вы вернётесь сюда и выберете время звонка, а даты рождения укажете в анкете." : "После оплаты вы вернётесь сюда и заполните анкету для расчёта.") }),
       ]);
       f.addEventListener("submit", function (e) {
         e.preventDefault();
@@ -394,7 +426,8 @@
           : !consent.checked ? [consent, "Нужно согласие с офертой и политикой конфиденциальности."] : null;
         if (bad) { err.textContent = bad[1]; err.hidden = false; bad[0].focus(); return; }
         btn.disabled = true; btn.textContent = "Оформляю заказ…";
-        call("POST", "/order", { product: product, name: name.value, email: email.value, urgent: urgent.checked, consent: true, tz: browserTz(), website: hp.value, click: clickData(product), choose: true })
+        call("POST", "/order", { product: product, name: name.value, email: email.value, urgent: urgent.checked, consent: true, tz: browserTz(), website: hp.value,
+          kids: kids ? Number(kids.value) : 1, express: !!(express && express.checked), click: clickData(product), choose: true })
           .then(function (r) {
             setToken(r.t);
             try { localStorage.setItem("astro_zapis", r.t); } catch (x) {}
@@ -406,7 +439,8 @@
             err.textContent = x.message; err.hidden = false; btn.disabled = false; label();
           });
       });
-      var intro = el("p", {}, ["Детская экспресс-консультация: звонок в Google Meet на " + P.minutes + " минут. Удобнее в Телеграме? ",
+      var intro = el("p", {}, [P.minutes ? "Звонок в Google Meet на " + P.minutes + " минут" + (P.kids ? ", консультация из двух звонков" : "") + ". "
+        : "Расчёт – по анкете после оплаты, звонка нет. ", "Удобнее в Телеграме? ",
         el("a", { href: BOT + "?start=" + product + "_zapis", text: "Записаться в боте" }), "."]);
       show(intro, f);
       var saved = ""; try { saved = localStorage.getItem("astro_zapis") || ""; } catch (x) {}
@@ -420,13 +454,14 @@
     }
     function render(v) {
       try { localStorage.setItem("astro_zapis", token); } catch (x) {}
-      var head = el("p", { class: "zp-muted", text: v.title + (v.urgent ? ", срочно" : "") + " · $" + v.amount + " · " + v.email });
+      TITLE.textContent = "Запись: " + v.title;
+      var head = el("p", { class: "zp-muted", text: v.title + (v.urgent ? ", срочно" : "") + (v.kids ? ", детей: " + v.kids : "") + " · $" + v.amount + " · " + v.email });
       if (v.status === "new") {
         // Способ оплаты (2026-12-18): карта любой страны ($) или карта РФ / СБП (₽) – отдельные счета lava.top.
         var methods = [payBtn("USD", "Картой любой страны – $" + v.amount + " →"),
           v.amount_rub ? payBtn("RUB", "Картой РФ или СБП – " + v.amount_rub + " ₽ →", true) : null];
         if (!v.payment_url && !v.payment_url_rub) return show(el("p", { class: "zp-done", text: "Как вам удобнее оплатить?" }), head,
-          methods[0], methods[1], el("p", { class: "zp-muted", text: "Оплата – на странице платёжного сервиса lava.top. После оплаты вы вернётесь сюда и выберете время звонка." }));
+          methods[0], methods[1], el("p", { class: "zp-muted", text: "Оплата – на странице платёжного сервиса lava.top. После оплаты вы вернётесь сюда и " + (v.minutes ? "выберете время звонка." : "заполните анкету для расчёта.") }));
         // Вернулись с оплаты или открыли ссылку из письма: каждые 5 секунд проверяем оплату (2 минуты), дальше – по кнопке.
         if (polls < 24) setTimeout(function () { polls++; load(true); }, polls ? 5000 : 1500);
         return show(el("p", { class: "zp-done", text: "Ожидаю оплату" }), head,
@@ -438,6 +473,7 @@
         el("p", { text: "Можно попробовать ещё раз – другой картой или другим способом." }), retryBtn("Попробовать снова"));
       if (v.status !== "paid") return show(el("p", { class: "zp-done", text: v.status === "refunded" ? "Возврат оформлен" : "Заказ закрыт" }), head,
         el("p", {}, ["Вопросы – на ", el("a", { href: "mailto:hello@astrotherapiest.com", text: "hello@astrotherapiest.com" }), "."]));
+      if (!v.minutes) return noCall(v, head);
       if (v.booked) return booked(v, head);
       if (!v.calendar) return show(el("p", { class: "zp-done", text: "Оплата получена ✓" }), head, el("p", { text: "Никита напишет вам на почту, чтобы согласовать время звонка." }));
       return picker(v, head);
@@ -461,78 +497,96 @@
       return b;
     }
 
-    // ---------- выбор времени ----------
+    // ---------- выбор времени (callNo = 2 – второй звонок детско-родительской) ----------
     var opened = false;
-    function picker(v, head, tz, msg) {
+    function picker(v, head, tz, msg, callNo) {
       tz = tz || v.tz || browserTz() || "Europe/Minsk";
+      callNo = callNo === 2 ? 2 : 1;
       if (!opened) { opened = true; event("web_slot_open"); }
-      show(el("p", { class: "zp-done", text: "Оплата получена ✓ Выберите время звонка" }), head, el("p", { class: "zp-muted", text: "Загружаю свободное время…" }));
-      call("GET", "/slots?t=" + encodeURIComponent(token) + "&tz=" + encodeURIComponent(tz)).then(function (s) {
+      var title = callNo === 2 ? "Выберите время второго звонка" : "Оплата получена ✓ Выберите время звонка";
+      show(el("p", { class: "zp-done", text: title }), head, el("p", { class: "zp-muted", text: "Загружаю свободное время…" }));
+      call("GET", "/slots?t=" + encodeURIComponent(token) + "&tz=" + encodeURIComponent(tz) + (callNo === 2 ? "&call=2" : "")).then(function (s) {
         var sel = el("select", { class: "zp-input", "aria-label": "Часовой пояс" });
         var known = false;
         s.zones.forEach(function (z) { if (z.tz === s.tz) known = true; sel.appendChild(el("option", { value: z.tz, text: z.label, selected: z.tz === s.tz })); });
         if (!known) sel.insertBefore(el("option", { value: s.tz, text: "Ваш пояс: " + s.zone, selected: true }), sel.firstChild);
-        sel.addEventListener("change", function () { event("web_timezone"); picker(v, head, sel.value); });
+        sel.addEventListener("change", function () { event("web_timezone"); picker(v, head, sel.value, null, callNo); });
         var box = el("div");
-        var parts = [el("p", { class: "zp-done", text: "Оплата получена ✓ Выберите время звонка" }), head,
+        var kind = callNo === 2 ? "Второй звонок" : v.urgent ? "Срочная запись" : "Обычная запись";
+        var parts = [el("p", { class: "zp-done", text: title }), head,
           msg ? el("p", { class: "zp-err", role: "alert", text: msg }) : null,
-          el("p", { text: (v.urgent ? "Срочная запись" : "Обычная запись") + " – не раньше " + s.earliest + ". Звонок " + v.minutes + " минут в Google Meet." }),
-          el("div", { class: "zp-field" }, [el("label", { text: "Время показано по поясу" }), sel]), box];
+          el("p", { text: kind + " – не раньше " + s.earliest + ". Звонок " + v.minutes + " минут в Google Meet." }),
+          el("div", { class: "zp-field" }, [el("label", { text: "Время показано по поясу" }), sel]), box,
+          callNo === 2 ? el("button", { class: "zp-link", type: "button", text: "← К записи", onclick: function () { booked(v, head); } }) : null];
         show.apply(null, parts);
         if (!s.days.length) {
           box.appendChild(el("p", {}, ["Свободного времени в календаре не нашлось. Напишите на ", el("a", { href: "mailto:hello@astrotherapiest.com", text: "hello@astrotherapiest.com" }), " – Никита подберёт время."]));
           return;
         }
-        days(v, head, s, box, tz);
+        days(v, head, s, box, tz, callNo);
       }, function (e) { if (e.data && e.data.view) return render(e.data.view); fail(e.message); });
     }
-    function days(v, head, s, box, tz) {
+    function days(v, head, s, box, tz, callNo) {
       box.innerHTML = "";
       var grid = el("div", { class: "zp-grid" });
       s.days.forEach(function (d) {
-        grid.appendChild(el("button", { class: "zp-slot", type: "button", text: d.label, onclick: function () { event("web_day"); times(v, head, s, box, tz, d); } }));
+        grid.appendChild(el("button", { class: "zp-slot", type: "button", text: d.label, onclick: function () { event("web_day"); times(v, head, s, box, tz, d, callNo); } }));
       });
       box.appendChild(el("span", { class: "zp-legend", text: "День" }));
       box.appendChild(grid);
     }
-    function times(v, head, s, box, tz, d) {
+    function times(v, head, s, box, tz, d, callNo) {
       box.innerHTML = "";
       var grid = el("div", { class: "zp-grid zp-times" });
       d.times.forEach(function (t) {
-        grid.appendChild(el("button", { class: "zp-slot", type: "button", text: t.label, onclick: function () { event("web_time"); confirmSlot(v, head, s, box, tz, d, t); } }));
+        grid.appendChild(el("button", { class: "zp-slot", type: "button", text: t.label, onclick: function () { event("web_time"); confirmSlot(v, head, s, box, tz, d, t, callNo); } }));
       });
       box.appendChild(el("div", { class: "zp-row" }, [el("span", { class: "zp-legend", style: "margin:0", text: d.long }),
-        el("button", { class: "zp-link", type: "button", text: "← Другой день", onclick: function () { days(v, head, s, box, tz); } })]));
+        el("button", { class: "zp-link", type: "button", text: "← Другой день", onclick: function () { days(v, head, s, box, tz, callNo); } })]));
       box.appendChild(grid);
     }
-    function confirmSlot(v, head, s, box, tz, d, t) {
+    function confirmSlot(v, head, s, box, tz, d, t, callNo) {
       box.innerHTML = "";
       var b = el("button", { class: "zp-btn", type: "button", text: "Да, записать" });
       b.addEventListener("click", function () {
         b.disabled = true; b.textContent = "Записываю… (несколько секунд)";
-        call("POST", "/book", { t: token, start: t.ms, tz: tz }).then(function (r) { booked(r, head); }, function (e) {
+        call("POST", "/book", { t: token, start: t.ms, tz: tz, call: callNo }).then(function (r) { booked(r, head); }, function (e) {
           if (e.data && e.data.view) return render(e.data.view);
-          if (e.data && e.data.taken) return picker(v, head, tz, e.message);
+          if (e.data && e.data.taken) return picker(v, head, tz, e.message, callNo);
           b.disabled = false; b.textContent = "Да, записать"; alert(e.message);
         });
       });
-      box.appendChild(el("p", {}, ["Записать вас: ", el("b", { text: d.long + ", " + t.label }), " (" + s.zone + ")?"]));
+      box.appendChild(el("p", {}, [callNo === 2 ? "Второй звонок: " : "Записать вас: ", el("b", { text: d.long + ", " + t.label }), " (" + s.zone + ")?"]));
       box.appendChild(el("p", { class: "zp-muted", text: "Перенести время потом можно только по договорённости с Никитой." }));
       box.appendChild(b);
-      box.appendChild(el("button", { class: "zp-link", type: "button", text: "← Другое время", onclick: function () { times(v, head, s, box, tz, d); } }));
+      box.appendChild(el("button", { class: "zp-link", type: "button", text: "← Другое время", onclick: function () { times(v, head, s, box, tz, d, callNo); } }));
     }
 
+    function meetLine(b) {
+      return b.meet ? el("p", {}, ["Ссылка на звонок: ", el("a", { href: b.meet, target: "_blank", rel: "noopener", text: b.meet })])
+        : el("p", { text: "Ссылка на звонок – в приглашении Google Календаря, и я пришлю её на почту за час до начала." });
+    }
+    function anketaPart(v) {
+      return [el("p", { class: "zp-done", style: "margin-top:28px", text: "Следующий шаг – анкета" }),
+        el("p", { text: "В ней даты рождения и ваши вопросы – по ним Никита готовится к " + (v.minutes ? "звонку" : "расчёту") + ". Заполните, пожалуйста, в ближайшие 1–3 дня" + (v.anketa_deadline ? " (крайний срок – " + v.anketa_deadline + ")" : "") + ". Черновик сохраняется сам." }),
+        v.anketa_url ? el("a", { class: "zp-btn", href: v.anketa_url, text: "Заполнить анкету →" }) : null];
+    }
     function booked(v, head) {
-      var b = v.booked;
-      show(el("p", { class: "zp-done", text: "Готово, вы записаны ✓" }), head,
-        el("p", {}, [el("b", { text: b.when }), " (" + b.zone + "), " + v.minutes + " минут, Google Meet."]),
-        b.meet ? el("p", {}, ["Ссылка на звонок: ", el("a", { href: b.meet, target: "_blank", rel: "noopener", text: b.meet })])
-          : el("p", { text: "Ссылка на звонок – в приглашении Google Календаря, и я пришлю её на почту за час до начала." }),
-        el("p", { text: "Приглашение в Google Календарь и письмо с подтверждением отправлены на " + v.email + ". Напомню о звонке за сутки и за час." }),
-        el("p", { class: "zp-done", style: "margin-top:28px", text: "Следующий шаг – анкета" }),
-        el("p", { text: "В ней даты рождения ребёнка и родителей и ваши вопросы – по ним Никита готовится к звонку. Заполните, пожалуйста, в ближайшие 1–3 дня" + (v.anketa_deadline ? " (крайний срок – " + v.anketa_deadline + ")" : "") + ". Черновик сохраняется сам." }),
-        v.anketa_url ? el("a", { class: "zp-btn", href: v.anketa_url, text: "Заполнить анкету →" }) : null,
-        el("p", { class: "zp-muted" }, ["Перенести звонок или задать вопрос – ответьте на письмо или напишите на ", el("a", { href: "mailto:hello@astrotherapiest.com", text: "hello@astrotherapiest.com" }), "."]));
+      var b = v.booked, two = v.two_calls;
+      var parts = [el("p", { class: "zp-done", text: "Готово, вы записаны ✓" }), head,
+        el("p", {}, [two ? "Первый звонок: " : "", el("b", { text: b.when }), " (" + b.zone + "), " + v.minutes + " минут, Google Meet."]), meetLine(b)];
+      if (two && v.booked2) parts.push(el("p", {}, ["Второй звонок: ", el("b", { text: v.booked2.when }), " (" + v.booked2.zone + "), " + v.minutes + " минут, Google Meet."]), meetLine(v.booked2));
+      if (two && !v.booked2) parts.push(el("p", { text: "Консультация – из двух звонков. Второй – не раньше следующего дня после первого." }),
+        el("button", { class: "zp-btn zp-light", type: "button", text: "Выбрать время второго звонка →", onclick: function () { picker(v, head, null, null, 2); } }));
+      parts.push(el("p", { text: "Приглашение в Google Календарь и письмо с подтверждением отправлены на " + v.email + ". Напомню о звонке за сутки и за час." }));
+      parts = parts.concat(anketaPart(v));
+      parts.push(el("p", { class: "zp-muted" }, ["Перенести звонок или задать вопрос – ответьте на письмо или напишите на ", el("a", { href: "mailto:hello@astrotherapiest.com", text: "hello@astrotherapiest.com" }), "."]));
+      show.apply(null, parts);
+    }
+    // Без звонка (ректификация): после оплаты – сразу анкета.
+    function noCall(v, head) {
+      show.apply(null, [el("p", { class: "zp-done", text: "Оплата получена ✓" }), head].concat(anketaPart(v), [
+        el("p", { class: "zp-muted" }, ["Вопросы – ответьте на письмо или напишите на ", el("a", { href: "mailto:hello@astrotherapiest.com", text: "hello@astrotherapiest.com" }), "."])]));
     }
 
     if (token) load(); else form();
