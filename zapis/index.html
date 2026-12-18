@@ -517,6 +517,8 @@
           msg ? el("p", { class: "zp-err", role: "alert", text: msg }) : null,
           el("p", { text: kind + " – не раньше " + s.earliest + ". Звонок " + v.minutes + " минут в Google Meet." }),
           el("div", { class: "zp-field" }, [el("label", { text: "Время показано по поясу" }), sel]), box,
+          callNo === 1 && v.anketa_url ? el("p", { class: "zp-muted", style: "margin-top:22px" }, ["И не забудьте ", el("a", { href: v.anketa_url, text: "анкету" }),
+            v.anketa_deadline ? " – заполните до " + v.anketa_deadline + "." : ".", " Без неё консультация не состоится."]) : null,
           callNo === 2 ? el("button", { class: "zp-link", type: "button", text: "← К записи", onclick: function () { booked(v, head); } }) : null];
         show.apply(null, parts);
         if (!s.days.length) {
@@ -568,7 +570,8 @@
     }
     function anketaPart(v) {
       return [el("p", { class: "zp-done", style: "margin-top:28px", text: "Следующий шаг – анкета" }),
-        el("p", { text: "В ней даты рождения и ваши вопросы – по ним Никита готовится к " + (v.minutes ? "звонку" : "расчёту") + ". Заполните, пожалуйста, в ближайшие 1–3 дня" + (v.anketa_deadline ? " (крайний срок – " + v.anketa_deadline + ")" : "") + ". Черновик сохраняется сам." }),
+        el("p", {}, ["В ней даты рождения и ваши вопросы – по ним Никита готовится к " + (v.minutes ? "звонку" : "расчёту") + ". Заполните, пожалуйста, " +
+          (v.anketa_deadline ? "до " + v.anketa_deadline : "в ближайшие 3 дня") + ". ", el("b", { text: "Без анкеты консультация не состоится." }), " Черновик сохраняется сам."]),
         v.anketa_url ? el("a", { class: "zp-btn", href: v.anketa_url, text: "Заполнить анкету →" }) : null];
     }
     function booked(v, head) {

@@ -327,6 +327,7 @@
     .ls-badge { white-space: nowrap; display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 99px; background: #f3d6d6; color: #7a1f1f; margin-left: 6px; vertical-align: 2px; font-weight: 400; }
     .ls-badge.ok { background: #dbe8d5; color: #24502a; }
     .ls-badge.wait { background: #fbe7c6; color: #6b4e00; }
+    .ls-badge.late { background: #9b1c1c; color: #fff; font-weight: 600; }
     .ls-empty, .ls-msg { color: var(--muted); font-size: 16px; margin: 24px 0; }
     .ls-legend { font-size: 13px; color: var(--muted); display: flex; gap: 14px; margin: 6px 0 0; }
     .ls-legend span { display: inline-flex; align-items: center; gap: 5px; }
@@ -379,18 +380,21 @@
       return d === 0 ? "сегодня" : d === 1 ? "завтра" : d > 1 ? "через " + d + " дн" : d === -1 ? "вчера" : -d + " дн назад";
     }
 
-    var orders = [], tab = pref("ls-tab") || "soon", q = "";
+    var orders = [], tab = location.hash === "#late" ? "late" : pref("ls-tab") || "soon", q = "";
     function lastCall(o) { return Math.max(o.slot_start || 0, o.slot2_start || 0) || null; }
     function nextCall(o) { var now = Date.now(); return [o.slot_start, o.slot2_start].filter(function (x) { return x && x > now - 2 * 3600000; }).sort()[0] || null; }
     function need(o) { return o.ankety.filter(function (a) { return a.required; }); }
     function done(o) { var n = need(o); return n.length > 0 && n.every(function (a) { return a.status === "sent"; }); }
     function past(o) { var c = lastCall(o); return !!c && c < Date.now() - 2 * 3600000; }
+    // Срок анкеты прошёл, обязательные не отправлены (срок – 3 дня с оплаты, решение 2026-12-18).
+    function late(o) { return !past(o) && !done(o) && !!o.deadline && o.deadline < Date.now(); }
     function who(o) {
       var main = o.ankety.filter(function (a) { return a.role === "self" || a.role === "child"; }).map(function (a) { return a.name; }).filter(Boolean);
       return main.join(", ") || o.first_name || ("Заказ " + o.id);
     }
     var TABS = [
       ["soon", "Предстоящие", function (o) { return !past(o); }, function (a, b) { return (nextCall(a) || 9e15) - (nextCall(b) || 9e15) || b.id - a.id; }],
+      ["late", "Просрочены", late, function (a, b) { return a.deadline - b.deadline || b.id - a.id; }],
       ["wait", "Ждут анкет", function (o) { return !past(o) && !done(o); }, function (a, b) { return (a.deadline || 9e15) - (b.deadline || 9e15) || b.id - a.id; }],
       ["past", "Прошедшие", past, function (a, b) { return lastCall(b) - lastCall(a); }],
       ["all", "Все", function () { return true; }, function (a, b) { return b.id - a.id; }]
@@ -408,9 +412,12 @@
         el("a", { href: link, style: "margin:0;font-size:inherit;font-weight:600;color:var(--ink);text-decoration:none", text: who(o) }),
         o.username ? el("a", { href: "https://t.me/" + o.username, target: "_blank", rel: "noopener", text: "@" + o.username }) : null,
         o.urgent ? el("span", { class: "ls-badge", text: "срочно" }) : null,
+        o.channel === "web" ? el("span", { class: "ls-badge", text: "без Telegram" }) : null,
+        late(o) ? el("span", { class: "ls-badge late", text: "анкета просрочена" }) : null,
         n.length ? el("span", { class: "ls-badge " + (sent === n.length ? "ok" : "wait"), text: sent === n.length ? "анкеты готовы" : "отправлено " + sent + " из " + n.length }) : null
       ]);
       var sub = [o.title, "заказ №" + o.id];
+      if (o.channel === "web" && o.email) sub.push(o.email);
       if (o.paid_at) sub.push("оплачен " + day(sqlMs(o.paid_at)));
       if (o.client_at) sub.push("клиент правил " + ago(sqlMs(o.client_at)));
       if (o.has_notes) sub.push("есть заметки");
@@ -428,7 +435,7 @@
         when.appendChild(el("div", {}, [(all.length > 1 ? "Звонок " + (i + 1) + ": " : "Звонок: "), el("span", { class: soon ? "soon" : "", text: until(ms) }), el("br"), el("span", { class: "ls-sub", text: dt(ms) })]));
       });
       if (!lc) when.appendChild(el("div", { class: "ls-sub", text: "Звонок не назначен" }));
-      if (o.deadline && !done(o) && nc) {
+      if (o.deadline && !done(o) && !past(o)) {
         var late = o.deadline < Date.now();
         when.appendChild(el("div", { class: "ls-sub" }, ["Анкеты до ", el("span", { class: late ? "late" : "", text: day(o.deadline) + (late ? " – срок прошёл" : "") })]));
       }

@@ -560,6 +560,10 @@
         '<div class="ad-grid"><div class="ad-card"><div class="ad-muted">Оплат за 30 дней</div><div class="ad-big">' + d.paid30.n + '</div><div>' + money(d.paid30.sum) + '</div></div>' +
         '<div class="ad-card"><div class="ad-muted">Звонков впереди</div><div class="ad-big">' + d.upcoming + '</div></div>' +
         '<div class="ad-card"><div class="ad-muted">Ждём анкеты</div><div class="ad-big">' + d.waitingAnketa + '</div></div>' +
+        // Срок анкеты прошёл (3 дня с оплаты): решить по каждому, как пинговать – список на странице анкет (2026-12-18).
+        '<a class="ad-card" href="/admin/ankety/#late" style="text-decoration:none;color:inherit;' + (d.lateAnketa ? 'border-color:#9b1c1c;background:#fdf1f1' : '') + '">' +
+          '<div class="ad-muted">Анкета просрочена</div><div class="ad-big"' + (d.lateAnketa ? ' style="color:#9b1c1c"' : '') + '>' + (d.lateAnketa || 0) + '</div>' +
+          '<div class="ad-muted">' + (d.lateAnketa ? 'открыть список →' : 'всё в срок') + '</div></a>' +
         '<div class="ad-card"><div class="ad-muted">Копия базы в Cloudflare</div><div>' + (b ? esc(new Date(b.at).toLocaleString("ru-RU", { timeZone: "Europe/Minsk" })) + '<br><span class="ad-muted">' + Math.round(b.bytes / 1024) + ' КБ</span>' : "ещё не было") + '</div></div></div>' +
         '<p class="ad-muted">Тестовые заказы (/book) в сумму не входят.</p>';
     }
