@@ -253,6 +253,10 @@
   .foot .name small { display: block; font-family: "Golos Text", sans-serif; font-size: 15px; color: rgba(250,247,241,.72); margin-top: 6px; }
   .foot .btn { display: inline-block; background: var(--paper); color: var(--blue); font-weight: 600; text-decoration: none; padding: 13px 26px; border-radius: 999px; }
   .foot .btn:hover { background: #fff; color: var(--blue); }
+  /* «Вход для клиентов» (2026-12-20): заметная кнопка – бордовая на тёмном подвале, ведёт в «Мои записи» (/moi/). */
+  .foot .btns { display: flex; gap: 12px; flex-wrap: wrap; }
+  .foot .btn-client { background: #7B2D3B; color: var(--paper); border: 1px solid rgba(250,247,241,.35); }
+  .foot .btn-client:hover { background: #923648; color: var(--paper); }
   .foot .social { display: flex; gap: 12px; margin: 28px 0 0; }
   .foot .social a { display: flex; width: 44px; height: 44px; align-items: center; justify-content: center; border: 1px solid rgba(250,247,241,.3); border-radius: 50%; color: var(--paper); }
   .foot .social a:hover { border-color: var(--paper); }
@@ -264,6 +268,7 @@
   @media (max-width: 600px) {
     .foot .in { padding: 36px 16px 32px; }
     .foot .btn { display: block; text-align: center; width: 100%; }
+    .foot .btns { width: 100%; flex-direction: column; }
   }
 
   html.cookie-open, html.cookie-open body { overflow: hidden; }
@@ -407,7 +412,7 @@
         } catch (e) {}
         a.href = "/zapis/?p=planirovanie&k=" + id;
         (window.dataLayer = window.dataLayer || []).push({ event: "button_zapisatsia", product: "planirovanie", value: 399, currency: "USD",
-          click_id: id, event_id: "zap-" + id, campaign: src.utm_campaign || null, place: "web" });
+          click_id: id, event_id: "zap-" + id, campaign: src.utm_campaign || null, place: "web", booking_flow: "web" });
       });
     })();
   </script>
@@ -573,7 +578,10 @@
 <footer class="foot dark"><div class="in">
   <div class="row">
     <div class="name">Никита Евсей<small>Астрологические консультации о детях и деньгах</small></div>
-    <a class="btn" href="https://t.me/astrotherapiest_bot?start=planirovanie_footer" target="_blank" rel="noopener">Записаться в Телеграме&nbsp;→</a>
+    <div class="btns">
+      <a class="btn" href="https://t.me/astrotherapiest_bot?start=planirovanie_footer" target="_blank" rel="noopener">Записаться в Телеграме&nbsp;→</a>
+      <a class="btn btn-client" href="/moi/">Вход для клиентов</a>
+    </div>
   </div>
   <div class="social"><a href="https://instagram.com/nikita.evsey.space" aria-label="Instagram"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a><a href="https://www.youtube.com/@NikitaEvseyAstrologer" aria-label="YouTube"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor" stroke="none"/></svg></a><a href="https://t.me/astrotherapiest_bot?start=planirovanie_footer" target="_blank" rel="noopener" aria-label="Telegram"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M21 4 3 11l6 2.2M21 4l-3 16-9-6.8M21 4 9 13.2V19l3.2-3.4"/></svg></a></div>
   <nav><a href="/deti/">Дети</a><a href="/dengi/">Деньги</a><a href="/rekti/">Ректификация</a><a href="/obo-mne/">Обо мне</a><a href="/deti/koleso/">«Колесо»</a></nav>
@@ -799,7 +807,7 @@
           fetch(CLICK_API, { method: "POST", body: payload, keepalive: true }).catch(function () {});
       } catch (x) {}
       dl.push({ event: "button_zapisatsia", product: here ? here.id : null, value: here ? here.price : null, currency: "USD",
-        click_id: id, event_id: "zap-" + id, campaign: src.utm_campaign || null, place: place });
+        click_id: id, event_id: "zap-" + id, campaign: src.utm_campaign || null, place: place, booking_flow: "telegram" });
     }, true);
   })();
 </script>

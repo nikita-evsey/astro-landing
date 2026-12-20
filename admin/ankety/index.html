@@ -231,6 +231,10 @@
   .foot .name small { display: block; font-family: "Golos Text", sans-serif; font-size: 15px; color: rgba(250,247,241,.72); margin-top: 6px; }
   .foot .btn { display: inline-block; background: var(--paper); color: var(--blue); font-weight: 600; text-decoration: none; padding: 13px 26px; border-radius: 999px; }
   .foot .btn:hover { background: #fff; color: var(--blue); }
+  /* «Вход для клиентов» (2026-12-20): заметная кнопка – бордовая на тёмном подвале, ведёт в «Мои записи» (/moi/). */
+  .foot .btns { display: flex; gap: 12px; flex-wrap: wrap; }
+  .foot .btn-client { background: #7B2D3B; color: var(--paper); border: 1px solid rgba(250,247,241,.35); }
+  .foot .btn-client:hover { background: #923648; color: var(--paper); }
   .foot .social { display: flex; gap: 12px; margin: 28px 0 0; }
   .foot .social a { display: flex; width: 44px; height: 44px; align-items: center; justify-content: center; border: 1px solid rgba(250,247,241,.3); border-radius: 50%; color: var(--paper); }
   .foot .social a:hover { border-color: var(--paper); }
@@ -242,6 +246,7 @@
   @media (max-width: 600px) {
     .foot .in { padding: 36px 16px 32px; }
     .foot .btn { display: block; text-align: center; width: 100%; }
+    .foot .btns { width: 100%; flex-direction: column; }
   }
 
   html.cookie-open, html.cookie-open body { overflow: hidden; }

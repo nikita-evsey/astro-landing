@@ -231,6 +231,10 @@
   .foot .name small { display: block; font-family: "Golos Text", sans-serif; font-size: 15px; color: rgba(250,247,241,.72); margin-top: 6px; }
   .foot .btn { display: inline-block; background: var(--paper); color: var(--blue); font-weight: 600; text-decoration: none; padding: 13px 26px; border-radius: 999px; }
   .foot .btn:hover { background: #fff; color: var(--blue); }
+  /* «Вход для клиентов» (2026-12-20): заметная кнопка – бордовая на тёмном подвале, ведёт в «Мои записи» (/moi/). */
+  .foot .btns { display: flex; gap: 12px; flex-wrap: wrap; }
+  .foot .btn-client { background: #7B2D3B; color: var(--paper); border: 1px solid rgba(250,247,241,.35); }
+  .foot .btn-client:hover { background: #923648; color: var(--paper); }
   .foot .social { display: flex; gap: 12px; margin: 28px 0 0; }
   .foot .social a { display: flex; width: 44px; height: 44px; align-items: center; justify-content: center; border: 1px solid rgba(250,247,241,.3); border-radius: 50%; color: var(--paper); }
   .foot .social a:hover { border-color: var(--paper); }
@@ -242,6 +246,7 @@
   @media (max-width: 600px) {
     .foot .in { padding: 36px 16px 32px; }
     .foot .btn { display: block; text-align: center; width: 100%; }
+    .foot .btns { width: 100%; flex-direction: column; }
   }
 
   html.cookie-open, html.cookie-open body { overflow: hidden; }
@@ -309,6 +314,7 @@
   </style>
   <h1>События аналитики</h1>
   <p><strong>Lead</strong> — Start в Telegram после перехода с сайта или отправка веб-формы. <strong>InitiateCheckout</strong> — выставленный счёт. <strong>Purchase</strong> — подтверждённая оплата.</p>
+  <p><strong>booking_flow</strong> — путь записи: <code>telegram</code> (бот) или <code>web</code> (форма на сайте без Телеграма). Одинаковые шаги в обоих путях называются одинаково, путь различаем этим параметром в GA4 и в параметрах визита Метрики. До выбора пути (просмотр страниц, списки) параметра нет.</p>
   <p>Тире означает, что отдельное событие в систему не отправляется. Таблица описывает настройки отправки. Приём проверяется в кабинете системы и по результатам в журнале бота.</p>
   <section class="event-group">
     <h2>Сайт · браузер через Google Tag Manager</h2>
@@ -324,6 +330,8 @@
       <tr><th scope="row">Открыт скриншот отзыва</th><td><code>review_open</code></td><td><code>review_open</code></td><td><code>review_open</code></td><td>—</td></tr>
       <tr><th scope="row">Нажата стрелка карусели отзывов</th><td><code>review_scroll</code></td><td><code>review_scroll</code></td><td><code>review_scroll</code></td><td>—</td></tr>
       <tr><th scope="row">Нажата ссылка, кнопка или интерактивный элемент сайта</th><td><code>site_click</code></td><td><code>site_click</code></td><td><code>site_click</code></td><td>—</td></tr>
+      <tr><th scope="row">«Мои записи»: запросил код входа</th><td><code>client_code_request</code></td><td><code>client_code_request</code></td><td><code>client_code_request</code></td><td>—</td></tr>
+      <tr><th scope="row">«Мои записи»: вошёл по коду (method = email_code)</th><td><code>login</code></td><td><code>login</code></td><td><code>login</code></td><td>—</td></tr>
       <tr><th scope="row">Нажат баннер «Колесо» на главной</th><td><code>pro_bono_banner_click</code></td><td><code>pro_bono_banner_click</code></td><td><code>pro_bono_banner_click</code></td><td>—</td></tr>
     </tbody></table>
     </div>
@@ -336,7 +344,7 @@
       <tr><th scope="row">Принята форма «Записаться без Телеграма»</th><td><code>web_lead</code></td><td><code>generate_lead</code></td><td><code>generate_lead</code></td><td><code>Lead</code></td></tr>
       <tr><th scope="row">Нажата кнопка «Записаться» в Telegram</th><td><code>bot_book</code></td><td><code>add_to_cart</code></td><td><code>add_to_cart</code></td><td><code>AddToCart</code></td></tr>
       <tr><th scope="row">Выбрал обычную / срочную</th><td><code>bot_urgency</code></td><td><code>add_shipping_info</code></td><td><code>add_shipping_info</code></td><td><code>add_shipping_info</code></td></tr>
-      <tr><th scope="row">Указал email</th><td><code>bot_email</code></td><td><code>bot_email</code></td><td><code>bot_email</code></td><td><code>bot_email</code></td></tr>
+      <tr><th scope="row">Указал email</th><td><code>bot_email</code></td><td><code>enter_email</code></td><td><code>enter_email</code></td><td><code>enter_email</code></td></tr>
       <tr><th scope="row">Выставлен счёт lava.top</th><td><code>begin_checkout</code></td><td><code>begin_checkout</code></td><td><code>begin_checkout</code></td><td><code>InitiateCheckout</code></td></tr>
       <tr><th scope="row">Получено подтверждение оплаты lava.top</th><td><code>purchase</code></td><td><code>purchase</code></td><td><code>purchase</code></td><td><code>Purchase</code></td></tr>
       <tr><th scope="row">Получено подтверждение возврата</th><td><code>refund</code></td><td><code>refund</code></td><td><code>refund</code></td><td>—</td></tr>
@@ -358,22 +366,23 @@
       <tr><th scope="row">«Задать вопрос Никите», /help</th><td><code>bot_ask</code></td><td><code>bot_ask</code></td><td><code>bot_ask</code></td><td>—</td></tr>
       <tr><th scope="row">Ответ «Откуда вы узнали?» (answer = ig/tg/web/friend/other)</th><td><code>bot_source</code></td><td><code>bot_source</code></td><td><code>bot_source</code></td><td>—</td></tr>
       <tr><th scope="row">Написал вопрос текстом</th><td><code>bot_question</code></td><td><code>bot_question</code></td><td><code>bot_question</code></td><td>—</td></tr>
-      <tr><th scope="row">Сколько детей</th><td><code>bot_kids</code></td><td><code>bot_kids</code></td><td><code>bot_kids</code></td><td>—</td></tr>
-      <tr><th scope="row">Был ли экспресс</th><td><code>bot_express</code></td><td><code>bot_express</code></td><td><code>bot_express</code></td><td>—</td></tr>
+      <tr><th scope="row">Сколько детей</th><td><code>bot_kids</code></td><td><code>select_kids</code></td><td><code>select_kids</code></td><td>—</td></tr>
+      <tr><th scope="row">Был ли экспресс</th><td><code>bot_express</code></td><td><code>select_express</code></td><td><code>select_express</code></td><td>—</td></tr>
       <tr><th scope="row">Оставил прежний email</th><td><code>bot_email_confirm</code></td><td><code>bot_email_confirm</code></td><td><code>bot_email_confirm</code></td><td>—</td></tr>
       <tr><th scope="row">«Другой email»</th><td><code>bot_email_change</code></td><td><code>bot_email_change</code></td><td><code>bot_email_change</code></td><td>—</td></tr>
       <tr><th scope="row">«Есть промокод»</th><td><code>bot_promo_open</code></td><td><code>bot_promo_open</code></td><td><code>bot_promo_open</code></td><td>—</td></tr>
       <tr><th scope="row">Код принят</th><td><code>bot_promo_applied</code></td><td><code>bot_promo_applied</code></td><td><code>bot_promo_applied</code></td><td>—</td></tr>
       <tr><th scope="row">Код не подошёл</th><td><code>bot_promo_invalid</code></td><td><code>bot_promo_invalid</code></td><td><code>bot_promo_invalid</code></td><td>—</td></tr>
       <tr><th scope="row">«Без промокода»</th><td><code>bot_promo_skip</code></td><td><code>bot_promo_skip</code></td><td><code>bot_promo_skip</code></td><td>—</td></tr>
-      <tr><th scope="row">«Согласен(на), перейти к оплате»</th><td><code>bot_consent</code></td><td><code>bot_consent</code></td><td><code>bot_consent</code></td><td>—</td></tr>
-      <tr><th scope="row">«Попробовать снова»</th><td><code>bot_payment_retry</code></td><td><code>bot_payment_retry</code></td><td><code>bot_payment_retry</code></td><td>—</td></tr>
-      <tr><th scope="row">«Выбрать время» / «Время второго звонка»</th><td><code>bot_slot_open</code></td><td><code>bot_slot_open</code></td><td><code>bot_slot_open</code></td><td>—</td></tr>
+      <tr><th scope="row">«Согласен(на), перейти к оплате»</th><td><code>bot_consent</code></td><td><code>accept_terms</code></td><td><code>accept_terms</code></td><td>—</td></tr>
+      <tr><th scope="row">«Попробовать снова»</th><td><code>bot_payment_retry</code></td><td><code>payment_retry</code></td><td><code>payment_retry</code></td><td>—</td></tr>
+      <tr><th scope="row">Способ оплаты: карта любой страны / РФ или СБП</th><td><code>bot_pay_method</code></td><td><code>add_payment_info</code></td><td><code>add_payment_info</code></td><td>—</td></tr>
+      <tr><th scope="row">«Выбрать время» / «Время второго звонка»</th><td><code>bot_slot_open</code></td><td><code>slot_open</code></td><td><code>slot_open</code></td><td>—</td></tr>
       <tr><th scope="row">Сменить / другой часовой пояс</th><td><code>bot_timezone_open</code></td><td><code>bot_timezone_open</code></td><td><code>bot_timezone_open</code></td><td>—</td></tr>
-      <tr><th scope="row">Выбрал часовой пояс</th><td><code>bot_timezone</code></td><td><code>bot_timezone</code></td><td><code>bot_timezone</code></td><td>—</td></tr>
+      <tr><th scope="row">Выбрал часовой пояс</th><td><code>bot_timezone</code></td><td><code>timezone_select</code></td><td><code>timezone_select</code></td><td>—</td></tr>
       <tr><th scope="row">Листает дни</th><td><code>bot_days</code></td><td><code>bot_days</code></td><td><code>bot_days</code></td><td>—</td></tr>
-      <tr><th scope="row">Выбрал день</th><td><code>bot_day</code></td><td><code>bot_day</code></td><td><code>bot_day</code></td><td>—</td></tr>
-      <tr><th scope="row">Выбрал время (до подтверждения)</th><td><code>bot_time</code></td><td><code>bot_time</code></td><td><code>bot_time</code></td><td>—</td></tr>
+      <tr><th scope="row">Выбрал день</th><td><code>bot_day</code></td><td><code>day_select</code></td><td><code>day_select</code></td><td>—</td></tr>
+      <tr><th scope="row">Выбрал время (до подтверждения)</th><td><code>bot_time</code></td><td><code>time_select</code></td><td><code>time_select</code></td><td>—</td></tr>
       <tr><th scope="row">«Нужно перенести»</th><td><code>bot_reschedule</code></td><td><code>bot_reschedule</code></td><td><code>bot_reschedule</code></td><td>—</td></tr>
       <tr><th scope="row">Написал, на когда перенести</th><td><code>bot_reschedule_sent</code></td><td><code>bot_reschedule_sent</code></td><td><code>bot_reschedule_sent</code></td><td>—</td></tr>
       <tr><th scope="row">/anketa</th><td><code>bot_anketa_command</code></td><td><code>bot_anketa_command</code></td><td><code>bot_anketa_command</code></td><td>—</td></tr>
@@ -383,14 +392,30 @@
     </div>
   </section>
   <section class="event-group">
+    <h2>Веб-запись: форма · браузер через Google Tag Manager</h2>
+    <div class="event-scroll" tabindex="0" role="region" aria-label="Веб-запись: форма">
+    <table><thead><tr><th scope="col">Что произошло</th><th scope="col">Событие сайта</th><th scope="col">GA4</th><th scope="col">Яндекс Метрика</th><th scope="col">Meta</th></tr></thead><tbody>
+      <tr><th scope="row">Форма записи показана (начал запись консультации)</th><td><code>add_to_cart</code></td><td><code>add_to_cart</code></td><td><code>add_to_cart</code></td><td><code>AddToCart</code></td></tr>
+      <tr><th scope="row">Первое действие в форме</th><td><code>web_form_start</code></td><td><code>web_form_start</code></td><td><code>web_form_start</code></td><td>—</td></tr>
+      <tr><th scope="row">Ввёл почту в верном формате</th><td><code>enter_email</code></td><td><code>enter_email</code></td><td><code>enter_email</code></td><td><code>enter_email</code></td></tr>
+      <tr><th scope="row">Выбрал число детей</th><td><code>select_kids</code></td><td><code>select_kids</code></td><td><code>select_kids</code></td><td>—</td></tr>
+      <tr><th scope="row">Отметил зачёт экспресса</th><td><code>select_express</code></td><td><code>select_express</code></td><td><code>select_express</code></td><td>—</td></tr>
+      <tr><th scope="row">Отметил согласие с офертой</th><td><code>accept_terms</code></td><td><code>accept_terms</code></td><td><code>accept_terms</code></td><td>—</td></tr>
+      <tr><th scope="row">Нажал «Перейти к оплате»: обычная или срочная</th><td><code>add_shipping_info</code></td><td><code>add_shipping_info</code></td><td><code>add_shipping_info</code></td><td><code>add_shipping_info</code></td></tr>
+      <tr><th scope="row">Форма не прошла проверку (поле field)</th><td><code>web_form_error</code></td><td><code>web_form_error</code></td><td><code>web_form_error</code></td><td>—</td></tr>
+    </tbody></table>
+    </div>
+  </section>
+  <section class="event-group">
     <h2>Веб-запись после выставления счёта</h2>
     <div class="event-scroll" tabindex="0" role="region" aria-label="Веб-запись после выставления счёта">
     <table><thead><tr><th scope="col">Что произошло</th><th scope="col">Событие бота</th><th scope="col">GA4</th><th scope="col">Яндекс Метрика</th><th scope="col">Meta</th></tr></thead><tbody>
-      <tr><th scope="row">Открыл выбор времени после оплаты</th><td><code>web_slot_open</code></td><td><code>web_slot_open</code></td><td><code>web_slot_open</code></td><td>—</td></tr>
-      <tr><th scope="row">Сменил часовой пояс</th><td><code>web_timezone</code></td><td><code>web_timezone</code></td><td><code>web_timezone</code></td><td>—</td></tr>
-      <tr><th scope="row">Выбрал день</th><td><code>web_day</code></td><td><code>web_day</code></td><td><code>web_day</code></td><td>—</td></tr>
-      <tr><th scope="row">Выбрал время (до подтверждения)</th><td><code>web_time</code></td><td><code>web_time</code></td><td><code>web_time</code></td><td>—</td></tr>
-      <tr><th scope="row">«Попробовать снова» после неудачной оплаты</th><td><code>web_payment_retry</code></td><td><code>web_payment_retry</code></td><td><code>web_payment_retry</code></td><td>—</td></tr>
+      <tr><th scope="row">Открыл выбор времени после оплаты</th><td><code>web_slot_open</code></td><td><code>slot_open</code></td><td><code>slot_open</code></td><td>—</td></tr>
+      <tr><th scope="row">Сменил часовой пояс</th><td><code>web_timezone</code></td><td><code>timezone_select</code></td><td><code>timezone_select</code></td><td>—</td></tr>
+      <tr><th scope="row">Выбрал день</th><td><code>web_day</code></td><td><code>day_select</code></td><td><code>day_select</code></td><td>—</td></tr>
+      <tr><th scope="row">Выбрал время (до подтверждения)</th><td><code>web_time</code></td><td><code>time_select</code></td><td><code>time_select</code></td><td>—</td></tr>
+      <tr><th scope="row">«Попробовать снова» после неудачной оплаты</th><td><code>web_payment_retry</code></td><td><code>payment_retry</code></td><td><code>payment_retry</code></td><td>—</td></tr>
+      <tr><th scope="row">Способ оплаты: карта любой страны / РФ или СБП</th><td><code>web_pay_method</code></td><td><code>add_payment_info</code></td><td><code>add_payment_info</code></td><td>—</td></tr>
     </tbody></table>
     </div>
   </section>
@@ -415,14 +440,14 @@
   <ul>
     <li><strong>Визиты CRM.</strong> При явном согласии на аналитику передаётся случайный идентификатор визита без адреса страницы и контактов. Повторный запрос с тем же идентификатором не увеличивает счётчик. Без согласия визит в этот отчёт не попадает.</li>
     <li><strong>Просмотры.</strong> После «Принять и продолжить» или «Хорошо», в том числе при сохранённом выборе. Автоматический режим историю не включает. При нажатии ссылки на бота или отправке формы сохраняется последовательность открытых страниц вкладки, до 30 просмотров. Если разрешения нет, видна только страница перехода к записи.</li>
-    <li><strong>Шаги записи.</strong> При включённом журнале CRM сервер сохраняет названия действий из справочника, в том числе запуск Telegram без клика с сайта. Такой запуск не отправляется в рекламные системы. Журнал не содержит текста сообщений и значений ответов анкет.</li>
-    <li><strong>Оплаты.</strong> Повторный заказ связан с предыдущим. Проверяй оба счёта по событиям платёжного сервиса. Ошибка создания счёта или отсутствие ответа ещё не означают отказ в оплате.</li>
+    <li><strong>Шаги записи.</strong> При включённом журнале CRM сервер сохраняет названия действий из справочника, в том числе запуск Telegram без клика с сайта. Такой запуск не отправляется в рекламные системы. Журнал не содержит текста сообщений и значений ответов анкет. Синхронизация CRM с Notion не создаёт рекламных событий и не копирует журнал.</li>
+    <li><strong>Оплаты.</strong> Повторный заказ связан с предыдущим. CRM сверяет статусы счетов за 30 дней и показывает расхождения. Проверяй оба счёта по событиям платёжного сервиса. Ошибка создания счёта или отсутствие ответа ещё не означают отказ в оплате.</li>
     <li><strong>Хранение.</strong> История просмотров и журнал шагов хранятся бессрочно. Через 60 дней в записи клика очищаются IP-адрес и данные браузера. Сроки для самих заказов и платежей отдельные.</li>
   </ul>
 
   <h2>Как передаются события</h2>
   <ul>
-    <li><strong>Сайт.</strong> GTM отправляет события в GA4, вызывает цели Метрики и теги Meta Pixel. Рекламный и аналитический сбор зависят от согласия на cookies.</li>
+    <li><strong>Сайт.</strong> GTM отправляет события в GA4, вызывает цели Метрики и теги Meta Pixel. Рекламный и аналитический сбор зависят от согласия на cookies. С 20 декабря GTM есть и на странице записи без Телеграма: личная ссылка на заказ убирается из адреса до загрузки счётчиков, имя, почта и заказ скрыты от Вебвизора.</li>
     <li><strong>Telegram и веб-запись.</strong> Сервер связывает действие с визитом по id клика. При наличии согласия, идентификаторов и настроек он отправляет GA4 и Метрику через Measurement Protocol, Meta — через Conversions API. У страницы веб-записи и кабинета анкет собственных браузерных счётчиков нет.</li>
     <li><strong>Метрика.</strong> На сайте электронная торговля поступает из dataLayer. Сервер дополнительно передаёт товарные действия для корзины и оплаченного заказа, остальные строки указаны как цели.</li>
     <li><strong>Telegram.</strong> Для посетителей без связанного визита внешняя отправка не выполняется. Нажатия ссылок «Оплатить», «Заполнить анкету» и Google Meet бот не получает. Оплата и открытие анкеты фиксируются отдельными событиями.</li>

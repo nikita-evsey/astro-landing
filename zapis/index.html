@@ -1,6 +1,29 @@
 <!doctype html>
 <html lang="ru">
 <head>
+<meta name="referrer" content="no-referrer"><script>/* /zapis/: личный токен заказа (?t=) – прочь из адреса до GTM, чтобы он не попал в GA4, Метрику и Meta. Токен – в window.__zapisT и в sessionStorage (для перезагрузки); если хранилище недоступно, адрес всё равно меняется, страница берёт токен из переменной */(function(){try{var t=new URLSearchParams(location.search).get("t");if(!t)return;window.__zapisT=t;try{sessionStorage.setItem("astro_zapis_t",t);}catch(e){}history.replaceState(null,"","/zapis/?order"+location.hash);}catch(e){}})();</script>
+<!-- Google Tag Manager -->
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K64TSWHN"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  window.astroEU = function () {
+    var z = ""; try { z = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
+    return !z || new RegExp("^(Europe/(Amsterdam|Andorra|Athens|Belfast|Berlin|Bratislava|Brussels|Bucharest|Budapest|Busingen|Copenhagen|Dublin|Gibraltar|Guernsey|Helsinki|Isle_of_Man|Jersey|Lisbon|Ljubljana|London|Luxembourg|Madrid|Malta|Mariehamn|Monaco|Nicosia|Oslo|Paris|Prague|Riga|Rome|San_Marino|Sofia|Stockholm|Tallinn|Vaduz|Vatican|Vienna|Vilnius|Warsaw|Zagreb|Zurich)|Asia/(Nicosia|Famagusta)|Atlantic/(Azores|Canary|Faroe|Faeroe|Madeira|Reykjavik)|Africa/Ceuta|Arctic/Longyearbyen|America/(Guadeloupe|Martinique|Cayenne|Marigot|St_Barthelemy)|Indian/(Reunion|Mayotte)|GB|GB-Eire|Eire|Iceland|Poland|Portugal|WET|CET|MET|EET|UTC|UCT|GMT.*|Etc/.*|Universal|Zulu|Greenwich)$").test(z);
+  };
+  window.astroConsent = function () {
+    var c = ""; try { c = localStorage.getItem("astro_consent") || ""; } catch (e) {}
+    return c || (astroEU() ? "" : "auto");
+  };
+  (function () {
+    var c = astroConsent();
+    var g = c === "all" || c === "auto" ? "granted" : "denied";
+    gtag("consent", "default", { ad_storage: g, analytics_storage: g, ad_user_data: g, ad_personalization: g,
+      functionality_storage: "granted", security_storage: "granted", wait_for_update: 500 });
+    if (c) dataLayer.push({ event: "consent_ready", consent: c });
+  })();
+  gtag('js', new Date());
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Запись без Телеграма</title>
@@ -24,9 +47,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600&family=Prata&display=swap" rel="stylesheet">
 
-<!-- Счётчики на этой странице запрещены: в ссылке личный токен -->
+<!-- ===== Meta Pixel: вставить код из Events Manager сюда ===== -->
+<!-- ===== Яндекс Метрика (по желанию): вставить счётчик сюда ===== -->
 
-<meta name="referrer" content="no-referrer">
 <style>
   :root {
     --ink: #17191E;
@@ -231,6 +254,10 @@
   .foot .name small { display: block; font-family: "Golos Text", sans-serif; font-size: 15px; color: rgba(250,247,241,.72); margin-top: 6px; }
   .foot .btn { display: inline-block; background: var(--paper); color: var(--blue); font-weight: 600; text-decoration: none; padding: 13px 26px; border-radius: 999px; }
   .foot .btn:hover { background: #fff; color: var(--blue); }
+  /* «Вход для клиентов» (2026-12-20): заметная кнопка – бордовая на тёмном подвале, ведёт в «Мои записи» (/moi/). */
+  .foot .btns { display: flex; gap: 12px; flex-wrap: wrap; }
+  .foot .btn-client { background: #7B2D3B; color: var(--paper); border: 1px solid rgba(250,247,241,.35); }
+  .foot .btn-client:hover { background: #923648; color: var(--paper); }
   .foot .social { display: flex; gap: 12px; margin: 28px 0 0; }
   .foot .social a { display: flex; width: 44px; height: 44px; align-items: center; justify-content: center; border: 1px solid rgba(250,247,241,.3); border-radius: 50%; color: var(--paper); }
   .foot .social a:hover { border-color: var(--paper); }
@@ -242,6 +269,7 @@
   @media (max-width: 600px) {
     .foot .in { padding: 36px 16px 32px; }
     .foot .btn { display: block; text-align: center; width: 100%; }
+    .foot .btns { width: 100%; flex-direction: column; }
   }
 
   html.cookie-open, html.cookie-open body { overflow: hidden; }
@@ -274,7 +302,9 @@
   <style>
     /* Запись без Телеграма (2026-12-09; с 2026-12-18 – все консультации, ?p=<консультация>): форма → способ оплаты → lava.top →
        выбор времени (у детско-родительской – два звонка; у ректификации звонка нет) → анкета. Сервер – бот (src/web.js).
-       Страница без счётчиков: в адресе личная ссылка на заказ (?t=…). События шагов присылает сервер. */
+       С 2026-12-20 на странице GTM (решение автора). Личную ссылку на заказ (?t=…) скрипт head-first убирает из адреса
+       до счётчиков (адрес – /zapis/?order, токен – в sessionStorage); имя, почта и заказ скрыты от Вебвизора (ym-hide-content).
+       Шаги формы – в dataLayer с booking_flow = web, имена как у бота (add_to_cart, enter_email, …); после заказа шаги присылает сервер. */
     .zp-muted { color: var(--muted); font-size: 16px; }
     .zp-card { background: #fff; border: 1px solid var(--rule); border-radius: 14px; padding: 22px 22px 6px; margin: 24px 0; }
     .zp-field { margin: 0 0 18px; }
@@ -304,7 +334,7 @@
   </style>
 
   <h1 id="zp-title">Запись на консультацию</h1>
-  <div id="zp" aria-live="polite"><p class="zp-muted">Загружаю…</p></div>
+  <div id="zp" class="ym-hide-content" aria-live="polite"><p class="zp-muted">Загружаю…</p></div>
   <noscript><p>Для записи включите JavaScript в браузере или запишитесь в Телеграме: <a href="https://t.me/astrotherapiest_bot" target="_blank" rel="noopener">@astrotherapiest_bot</a>.</p></noscript>
 
   <script>
@@ -315,7 +345,10 @@
     var BOT = "https://t.me/astrotherapiest_bot";
     var root = document.getElementById("zp");
     var q = new URLSearchParams(location.search);
-    var token = q.get("t");
+    // Токен заказа: из ссылки (head-first кладёт его в window.__zapisT; ?t= – если скрипт не сработал),
+    // иначе – сохранённый в этой вкладке или в этом браузере, если адрес /zapis/?order (перезагрузка, возврат с оплаты).
+    var token = window.__zapisT || q.get("t") || null;
+    if (!token && q.has("order")) { try { token = sessionStorage.getItem("astro_zapis_t") || localStorage.getItem("astro_zapis"); } catch (e) {} }
 
     function el(tag, attrs, kids) {
       var e = document.createElement(tag);
@@ -327,14 +360,22 @@
       (kids || []).forEach(function (c) { if (c != null) e.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
       return e;
     }
-    function show() { root.innerHTML = ""; for (var i = 0; i < arguments.length; i++) if (arguments[i]) root.appendChild(arguments[i]); window.scrollTo(0, 0); }
+    function show() {
+      root.innerHTML = ""; for (var i = 0; i < arguments.length; i++) if (arguments[i]) root.appendChild(arguments[i]);
+      // На всех экранах записи – ссылка на «Мои записи» (2026-12-20).
+      if (token) root.appendChild(el("p", { class: "zp-muted", style: "margin-top:26px" }, ["Все ваши записи и анкеты – в разделе ", el("a", { href: "/moi/", text: "«Мои записи»" }), "."]));
+      window.scrollTo(0, 0);
+    }
     function call(method, path, body) {
       return fetch(API + path, method === "GET" ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) })
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { var e = new Error(j.error || "Ошибка сети. Попробуйте ещё раз."); e.data = j; e.status = r.status; throw e; } return j; }); },
               function () { throw new Error("Нет связи с сервером. Проверьте интернет и попробуйте ещё раз."); });
     }
     function event(name, params) { if (token) call("POST", "/event", { t: token, name: name, params: params || {} }).catch(function () {}); }
-    function setToken(t) { token = t; try { history.replaceState(null, "", "/zapis/?t=" + encodeURIComponent(t)); } catch (e) {} }
+    function setToken(t) { token = t; try { sessionStorage.setItem("astro_zapis_t", t); history.replaceState(null, "", "/zapis/?order"); } catch (e) {} }
+    // Шаги формы -> dataLayer (GTM: GA4, Метрика, Meta – по согласию в баннере). Имена – как у тех же шагов в боте, путь – booking_flow.
+    function dl(ev, more) { var o = { event: ev, booking_flow: "web" }; for (var k in more || {}) o[k] = more[k]; (window.dataLayer = window.dataLayer || []).push(o); }
+    function ecom(ev, item, more) { (window.dataLayer = window.dataLayer || []).push({ ecommerce: null }); var o = { product: item.item_id, value: item.price, currency: "USD", ecommerce: { currency: "USD", value: item.price, items: [item] } }; for (var k in more || {}) o[k] = more[k]; dl(ev, o); }
     function fail(msg) { show(el("p", { class: "zp-err", text: msg }), el("p", { class: "zp-muted" }, ["Можно записаться и в Телеграме: ", el("a", { href: BOT, text: "@astrotherapiest_bot" }), ". Вопросы – на ", el("a", { href: "mailto:hello@astrotherapiest.com", text: "hello@astrotherapiest.com" }), "."])); }
     function browserTz() { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { return ""; } }
     // «не раньше 30 декабря» – как в боте: целые дни по Минску от сегодняшнего.
@@ -381,13 +422,18 @@
       var product = P.product;
       TITLE.textContent = "Запись: " + P.title;
       var err = el("p", { class: "zp-err", role: "alert", hidden: true });
-      var name = el("input", { class: "zp-input", id: "zp-name", name: "name", autocomplete: "given-name", maxlength: "80", required: true });
-      var email = el("input", { class: "zp-input", id: "zp-email", name: "email", type: "email", autocomplete: "email", inputmode: "email", maxlength: "254", required: true });
+      var name = el("input", { class: "zp-input ym-disable-keys", id: "zp-name", name: "name", autocomplete: "given-name", maxlength: "80", required: true });
+      var email = el("input", { class: "zp-input ym-disable-keys", id: "zp-email", name: "email", type: "email", autocomplete: "email", inputmode: "email", maxlength: "254", required: true });
       var normal = el("input", { type: "radio", name: "urgent", value: "0", checked: true });
       var urgent = el("input", { type: "radio", name: "urgent", value: "1" });
       var consent = el("input", { type: "checkbox", id: "zp-consent", required: true });
       var hp = el("input", { name: "website", tabindex: "-1", autocomplete: "off" });
       var btn = el("button", { class: "zp-btn", type: "submit" });
+      var sent = {};
+      function once(n, more) { if (!sent[n]) { sent[n] = 1; dl(n, more); } }
+      function touch() { once("web_form_start", { product: product }); }
+      function item(u) { var it = {}; for (var k in P.item || {}) it[k] = P.item[k]; it.price = total(u);
+        it.item_variant = (u ? "срочная" : "обычная") + (kids && Number(kids.value) > 1 ? ", детей: " + kids.value : ""); return it; }
       // Детско-родительская: сколько детей и был ли экспресс (его стоимость засчитывается).
       var kids = P.kids ? el("select", { class: "zp-input", id: "zp-kids", name: "kids" }) : null;
       if (kids) [1, 2, 3, 4].forEach(function (n) { kids.appendChild(el("option", { value: String(n), text: String(n) })); });
@@ -403,6 +449,13 @@
         btn.textContent = "Перейти к оплате $" + total(urgent.checked) + " →";
       }
       [normal, urgent, kids, express].forEach(function (x) { if (x) x.addEventListener("change", label); });
+      // Шаги (как в боте): почта – enter_email, дети – select_kids, экспресс – select_express, согласие – accept_terms,
+      // срочность – add_shipping_info при отправке (выбор окончательный); web_form_start и web_form_error – только у формы.
+      [name, email, normal, urgent, kids, express, consent].forEach(function (x) { if (x) x.addEventListener(x.tagName === "INPUT" && /text|email/.test(x.type || "text") ? "input" : "change", touch); });
+      email.addEventListener("change", function () { if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim())) once("enter_email", { product: product }); });
+      if (kids) kids.addEventListener("change", function () { dl("select_kids", { product: product, kids: Number(kids.value) }); });
+      if (express) express.addEventListener("change", function () { dl("select_express", { product: product, express: express.checked ? "yes" : "no" }); });
+      consent.addEventListener("change", function () { if (consent.checked) once("accept_terms", { product: product }); });
       var whenN = P.minutes ? "звонок не раньше " + fromToday(21) : (P.terms && P.terms.normal) || "";
       var whenU = P.minutes ? "Звонок с " + fromToday(7) : (P.terms && P.terms.urgent) || "";
       label();
@@ -434,7 +487,8 @@
         var bad = !name.value.trim() ? [name, "Напишите, как к вам обращаться."]
           : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim()) ? [email, "Похоже, в адресе почты опечатка."]
           : !consent.checked ? [consent, "Нужно согласие с офертой и политикой конфиденциальности."] : null;
-        if (bad) { err.textContent = bad[1]; err.hidden = false; bad[0].focus(); return; }
+        if (bad) { err.textContent = bad[1]; err.hidden = false; bad[0].focus(); dl("web_form_error", { product: product, field: bad[0] === name ? "name" : bad[0] === email ? "email" : "consent" }); return; }
+        if (!sent.add_shipping_info && P.item) { sent.add_shipping_info = 1; ecom("add_shipping_info", item(urgent.checked), { shipping_tier: urgent.checked ? "срочная" : "обычная" }); }
         btn.disabled = true; btn.textContent = "Оформляю заказ…";
         call("POST", "/order", { product: product, name: name.value, email: email.value, urgent: urgent.checked, consent: true, tz: browserTz(), website: hp.value,
           kids: kids ? Number(kids.value) : 1, express: !!(express && express.checked), click: clickData(product), choose: true })
@@ -447,20 +501,30 @@
           .catch(function (x) {
             if (x.data && x.data.t) { setToken(x.data.t); return load(); }
             err.textContent = x.message; err.hidden = false; btn.disabled = false; label();
+            dl("web_form_error", { product: product, field: (x.data && x.data.field) || "server" });
           });
       });
       var intro = el("p", {}, [P.minutes ? "Звонок в Google Meet на " + P.minutes + " минут" + (P.kids ? ", консультация из двух звонков" : "") + ". "
         : "Расчёт – по анкете после оплаты, звонка нет. ", "Удобнее в Телеграме? ",
         el("a", { href: BOT + "?start=" + product + "_zapis", text: "Записаться в боте" }), "."]);
       show(intro, f);
+      if (P.item) ecom("add_to_cart", item(false)); // начал запись этой консультации – как «Записаться» на карточке в боте
       var saved = ""; try { saved = localStorage.getItem("astro_zapis") || ""; } catch (x) {}
-      if (saved) root.appendChild(el("p", { class: "zp-muted" }, ["Уже оформляли заказ? ", el("a", { href: "/zapis/?t=" + encodeURIComponent(saved), text: "Вернуться к нему" })]));
+      if (saved) root.appendChild(el("p", { class: "zp-muted" }, ["Уже оформляли заказ? ", el("a", { href: "/zapis/?order", text: "Вернуться к нему" })]));
     }
 
     // ---------- заказ ----------
     var polls = 0;
     function load(check) {
-      return call("GET", "/order?t=" + encodeURIComponent(token) + (check ? "&check=1" : "")).then(render, function (e) { fail(e.message); });
+      return call("GET", "/order?t=" + encodeURIComponent(token) + (check ? "&check=1" : "")).then(function (v) { render(v); cabinet(); }, function (e) { fail(e.message); });
+    }
+    // «Мои записи» (2026-12-20): личная ссылка заодно открывает вход в кабинет на этом устройстве (ссылка на кабинет – в show).
+    var signed = false;
+    function cabinet() {
+      if (signed) return;
+      signed = true;
+      try { if (localStorage.getItem("astro_client")) return; } catch (e) { return; }
+      call("POST", "/client/from-order", { t: token }).then(function (r) { try { localStorage.setItem("astro_client", r.s); } catch (e) {} }, function () {});
     }
     function render(v) {
       try { localStorage.setItem("astro_zapis", token); } catch (x) {}
@@ -606,7 +670,13 @@
         el("p", { class: "zp-muted" }, ["Вопросы – ответьте на письмо или напишите на ", el("a", { href: "mailto:hello@astrotherapiest.com", text: "hello@astrotherapiest.com" }), "."])]));
     }
 
-    if (token) load(); else form();
+    // /zapis/?order без сохранённого токена (другой браузер или устройство, закладка, очищенные данные): не пустая форма, а подсказка.
+    function lost() {
+      show(el("p", { class: "zp-done", text: "Не вижу заказ в этом браузере" }),
+        el("p", { text: "Откройте ссылку «Страница заказа» из письма – она открывает заказ на любом устройстве." }),
+        el("p", { class: "zp-muted" }, ["Письма нет? Напишите на ", el("a", { href: "mailto:hello@astrotherapiest.com", text: "hello@astrotherapiest.com" }), " или запишитесь в Телеграме: ", el("a", { href: BOT, text: "@astrotherapiest_bot" }), "."]));
+    }
+    if (token) load(); else if (q.has("order")) lost(); else form();
   })();
   </script>
 
@@ -615,7 +685,10 @@
 <footer class="foot dark"><div class="in">
   <div class="row">
     <div class="name">Никита Евсей<small>Астрологические консультации о детях и деньгах</small></div>
-    <a class="btn" href="https://t.me/astrotherapiest_bot?start=site_footer" target="_blank" rel="noopener">Записаться в Телеграме&nbsp;→</a>
+    <div class="btns">
+      <a class="btn" href="https://t.me/astrotherapiest_bot?start=site_footer" target="_blank" rel="noopener">Записаться в Телеграме&nbsp;→</a>
+      <a class="btn btn-client" href="/moi/">Вход для клиентов</a>
+    </div>
   </div>
   <div class="social"><a href="https://instagram.com/nikita.evsey.space" aria-label="Instagram"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a><a href="https://www.youtube.com/@NikitaEvseyAstrologer" aria-label="YouTube"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor" stroke="none"/></svg></a><a href="https://t.me/astrotherapiest_bot?start=site_footer" target="_blank" rel="noopener" aria-label="Telegram"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M21 4 3 11l6 2.2M21 4l-3 16-9-6.8M21 4 9 13.2V19l3.2-3.4"/></svg></a></div>
   <div class="legal">
@@ -629,5 +702,207 @@
   </div>
 </div></footer>
 
+<div class="cookie" id="cookie" hidden role="dialog" aria-modal="true" aria-labelledby="cookie-h">
+  <div class="cookie-in">
+    <p class="cookie-h" id="cookie-h">Cookie на этом сайте</p>
+    <p>Я использую cookie для аналитики и рекламы: так я понимаю, какие материалы полезны, и показываю их тем, кому они нужны. Подробнее – в <a href="/privacy/">политике конфиденциальности</a>.</p>
+    <button type="button" class="cookie-yes" data-c="all">Принять и продолжить</button>
+    <button type="button" class="cookie-no" data-c="necessary">Только необходимые</button>
+  </div>
+</div>
+<div class="cookie-note" id="cookie-note" hidden role="region" aria-label="Cookie">
+  <p>Сайт использует cookie для аналитики и рекламы. <a href="/privacy/">Подробнее</a></p>
+  <button type="button" class="cookie-ok" data-c="all">Хорошо</button>
+  <button type="button" class="cookie-off" data-c="necessary">Отказаться</button>
+</div>
+<script>
+  (function () {
+    var box = document.getElementById("cookie"), note = document.getElementById("cookie-note");
+    var c = window.astroConsent ? astroConsent() : "";
+    function show(v) { box.hidden = !v; document.documentElement.classList.toggle("cookie-open", v); if (v) { note.hidden = true; box.querySelector(".cookie-yes").focus(); } }
+    if (!c) show(true);
+    else if (c === "auto") note.hidden = false;
+    function choose(v) {
+      try {
+        localStorage.setItem("astro_consent", v);
+        if (v !== "all") {
+          sessionStorage.removeItem("astro_journey");
+          sessionStorage.removeItem("astro_zapis_route");
+        }
+      } catch (e) {}
+      note.hidden = true;
+      var g = v === "all" ? "granted" : "denied";
+      gtag("consent", "update", { ad_storage: g, analytics_storage: g, ad_user_data: g, ad_personalization: g });
+      dataLayer.push({ event: "consent_update", consent: v });
+      window.dispatchEvent(new Event("astro-cookie-choice"));
+      show(false);
+    }
+    document.querySelectorAll("#cookie [data-c], #cookie-note [data-c]").forEach(function (b) { b.onclick = function () { choose(b.getAttribute("data-c")); }; });
+    document.querySelectorAll("[data-cookie-settings]").forEach(function (a) { a.onclick = function (e) { e.preventDefault(); show(true); }; });
+  })();
+</script>
+<script>
+  /* Сквозная аналитика и электронная торговля GA4 (2026-11-10). Всё – в dataLayer, дальше GTM (GA4, Meta, Метрика).
+     - Раздел или главная со списком консультаций -> view_item_list; клик по консультации в списке -> select_item.
+     - Страница консультации -> view_item (со списком, из которого пришли).
+     - Клик по любой ссылке на бота -> button_zapisatsia + id клика (10 символов) в start (_k<id>) + сведения о визите боту (/click).
+     Метки рекламы запоминаются с первой страницы визита (sessionStorage). Telegram: в start до 64 символов, латиница, цифры, _ и -.
+     Товар = консультация: item_id = метка (prefix), цена – обычной консультации; срочность, скидки и промокоды – уже в боте. */
+  (function () {
+    var BOT = "astrotherapiest_bot", CLICK_API = "https://astrotherapiest-bot.nik-yevsey.workers.dev/click";
+    var CATALOG = {"/deti/express/": {"id": "express", "name": "Детская экспресс-консультация", "cat": "deti", "price": 9}, "/deti/deti-roditeli/": {"id": "deti-roditeli", "name": "Расширенная детско-родительская консультация", "cat": "deti", "price": 499}, "/deti/podrostki/": {"id": "podrostki", "name": "Подростковая консультация для родителей", "cat": "deti", "price": 399}, "/deti/beremennye/": {"id": "beremennye", "name": "Мягкая консультация для беременных", "cat": "deti", "price": 199}, "/deti/planirovanie/": {"id": "planirovanie", "name": "Консультация «Готовимся забеременеть»", "cat": "deti", "price": 399}, "/rekti/": {"id": "rekti", "name": "Ректификация времени рождения", "cat": "obshchie", "price": 79}, "/kto-ya/": {"id": "kto-ya", "name": "Консультация «Кто я»", "cat": "obshchie", "price": 399}, "/dengi/gde-moi-dengi/": {"id": "dengi-gde", "name": "Финансовая консультация «Где мои деньги»", "cat": "dengi", "price": 399}, "/dengi/naym/": {"id": "dengi-naym", "name": "Финансовая консультация для тех, кто в найме", "cat": "dengi", "price": 399}, "/dengi/predprinimateli/": {"id": "dengi-biz", "name": "Финансовая консультация для предпринимателей", "cat": "dengi", "price": 399}, "/dengi/eksperty/": {"id": "dengi-eksperty", "name": "Финансовая консультация для экспертов, фрилансеров, ремесленников", "cat": "dengi", "price": 399}, "/dengi/podrostki/": {"id": "dengi-podrostki", "name": "Профориентация для подростков – деньги и карьера", "cat": "dengi", "price": 399}, "/dengi/upakovka/": {"id": "dengi-upakovka", "name": "Упаковка личного бренда или продукта", "cat": "dengi", "price": 399}}, BRAND = "Никита Евсей";
+    var dl = window.dataLayer = window.dataLayer || [];
+    function trackSiteClick(event) {
+      if (event.type === "auxclick" && event.button !== 1) return;
+      var consent = window.astroConsent && astroConsent();
+      if (consent !== "all" && consent !== "auto") return;
+      var control = event.target.closest && event.target.closest("a[href], button, summary, [role=button], [role=link], select, input[type=submit], input[type=button], input[type=checkbox], input[type=radio]");
+      if (!control || control.disabled || control.getAttribute("aria-disabled") === "true") return;
+      var region = control.closest("header, main, footer");
+      var href = control.getAttribute("href");
+      var kind = href === null ? control.tagName.toLowerCase() : href.startsWith("#") ? "anchor" : "link";
+      var banner = control.matches("a.koleso[href='/deti/koleso/']");
+      var path = href && href.split(/[?#]/, 1)[0];
+      var label = banner ? "pro_bono_banner" : CATALOG[path] ? CATALOG[path].id : "";
+      dl.push({ event: "site_click", click_kind: kind, click_area: region ? region.tagName.toLowerCase() : "other", click_target: label });
+      if (banner) dl.push({ event: "pro_bono_banner_click", click_kind: kind, click_area: region ? region.tagName.toLowerCase() : "other", click_target: label });
+    }
+    document.addEventListener("click", trackSiteClick, true);
+    document.addEventListener("auxclick", trackSiteClick, true);
+    function cookie(n) { var m = document.cookie.match(new RegExp("(?:^|; )" + n.replace(/[.$?*|{}()\[\]\\\/+^]/g, "\\$&") + "=([^;]*)")); return m ? decodeURIComponent(m[1]) : ""; }
+    function rid() {
+      var a = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789", s = "", r = new Uint8Array(10);
+      crypto.getRandomValues(r);
+      for (var i = 0; i < 10; i++) s += a[r[i] % 62];
+      return s;
+    }
+    function ss(k, v) { try { if (v === undefined) return JSON.parse(sessionStorage.getItem(k) || "null"); sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
+    // Linked history requires an explicit all choice, including a saved one.
+    var routePage = "/zapis/", recorded = false;
+    function routeAllowed() {
+      try { return window.astroConsent && astroConsent() === "all"; }
+      catch (e) { return false; }
+    }
+    function routeVisit() {
+      if (!routeAllowed()) { recorded = false; ss("astro_journey", null); return; }
+      var j = ss("astro_journey"), now = Date.now();
+      if (!j || !Array.isArray(j.pages) || !j.pages.length || !Array.isArray(j.pages[0]) || !Array.isArray(j.pages[j.pages.length-1]) ||
+          now - j.pages[j.pages.length-1][1] > 1800000 || now - j.pages[0][1] > 86400000) {
+        j = { consent: "route-v1", visit: rid() + rid(), pages: [] };
+        recorded = false;
+      }
+      if (!recorded) {
+        j.pages.push([routePage, now]);
+        if (j.pages.length > 30) { j.pages.splice(1, 1); j.truncated = true; }
+        recorded = true;
+        ss("astro_journey", j);
+        if (!j.sent && routeAllowed()) {
+          j.sent = true;
+          ss("astro_journey", j);
+          fetch(CLICK_API, {method:"POST", credentials:"omit", referrerPolicy:"no-referrer", keepalive:true,
+            body:JSON.stringify({kind:"visit", visit:j.visit, consent:"route-v1"})}).then(function (r) {
+              if (!r.ok) throw Error();
+            }).catch(function () {
+              var current=ss("astro_journey");
+              if (current && current.visit===j.visit && routeAllowed()) { current.sent=false; ss("astro_journey",current); }
+            });
+        }
+      }
+      return j;
+    }
+    window.astroRouteVisit = routeVisit;
+    window.addEventListener("astro-cookie-choice", routeVisit);
+    window.addEventListener("pageshow", function (e) { if (e.persisted) { recorded = false; routeVisit(); } });
+    window.addEventListener("storage", function (e) { if (!e.key || e.key === "astro_consent") routeVisit(); });
+    routeVisit();
+    function byId(id) { for (var p in CATALOG) if (CATALOG[p].id === id) return CATALOG[p]; return null; }
+    function item(c, extra) {
+      var it = { item_id: c.id, item_name: c.name, item_brand: BRAND, item_category: c.cat, item_variant: "обычная", price: c.price, quantity: 1 };
+      for (var k in extra || {}) if (extra[k] != null) it[k] = extra[k];
+      return it;
+    }
+    function ecom(event, ecommerce, more) {
+      dl.push({ ecommerce: null });
+      var o = { event: event, ecommerce: ecommerce };
+      for (var k in more || {}) o[k] = more[k];
+      dl.push(o);
+    }
+
+    // Источник визита.
+    var q = new URLSearchParams(location.search), keys = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "fbclid"], src = {};
+    var saved = ss("astro_src") || {};
+    var fresh = keys.some(function (k) { return q.get(k); });
+    if (fresh) { keys.forEach(function (k) { src[k] = q.get(k) || ""; }); src.at = Date.now(); }
+    else { keys.forEach(function (k) { src[k] = saved[k] || ""; }); src.at = saved.at; }
+    src.referrer = saved.referrer || document.referrer || "";
+    ss("astro_src", src);
+
+    // Страница консультации -> view_item.
+    var here = window.ASTRO_PRODUCT ? byId(window.ASTRO_PRODUCT) : null;
+    if (here) {
+      var from = ss("astro_list") || {};
+      var extra = from.id === here.id ? { item_list_id: from.list_id, item_list_name: from.list_name, index: from.index } : {};
+      ecom("view_item", { currency: "USD", value: here.price, items: [item(here, extra)] },
+        { product: here.id, value: here.price, currency: "USD", event_id: "view-" + rid() });
+    }
+
+    // Список консультаций на странице (раздел, главная) -> view_item_list; клик -> select_item.
+    var listId = (location.pathname.replace(/^\/|\/$/g, "") || "home").replace(/[^a-z0-9]+/gi, "_");
+    var listName = document.title;
+    var seen = {}, listed = [];
+    Array.prototype.forEach.call(document.querySelectorAll("main a[href]"), function (a) {
+      var u; try { u = new URL(a.href, location.href); } catch (e) { return; }
+      var c = u.origin === location.origin ? CATALOG[u.pathname.replace(/\/?$/, "/")] : null;
+      if (!c || c === here || seen[c.id]) return;
+      seen[c.id] = true;
+      var li = a.closest("li"), pe = li && li.querySelector(".price");
+      var price = pe ? parseFloat(pe.textContent.replace(/[^0-9.]/g, "")) || c.price : c.price;
+      var it = item(c, { price: price, index: listed.length + 1, item_list_id: listId, item_list_name: listName });
+      listed.push(it);
+      a.addEventListener("click", function () {
+        ss("astro_list", { id: c.id, list_id: listId, list_name: listName, index: it.index });
+        ecom("select_item", { item_list_id: listId, item_list_name: listName, items: [it] }, { product: c.id });
+      });
+    });
+    if (listed.length) ecom("view_item_list", { item_list_id: listId, item_list_name: listName, items: listed });
+
+    // Ссылка на бота -> button_zapisatsia + id клика.
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest("a[href]");
+      if (!a) return;
+      var u; try { u = new URL(a.href); } catch (x) { return; }
+      if (u.hostname !== "t.me" || u.pathname.replace(/\/+$/, "") !== "/" + BOT) return;
+      var base = (a.getAttribute("data-start") || u.searchParams.get("start") || "site").replace(/_k[A-Za-z0-9]{10}$/, "");
+      a.setAttribute("data-start", base);
+      var id = rid();
+      u.searchParams.set("start", base.slice(0, 51) + "_k" + id);
+      a.href = u.toString();
+      var c = window.astroConsent ? astroConsent() : "", ok = c === "all" || c === "auto";
+      var gs = "";                                                    // _ga_<поток>: GS1.1.<sid>.… или GS2.1.s<sid>$…
+      document.cookie.split("; ").forEach(function (x) {
+        if (gs || x.indexOf("_ga_") !== 0) return;
+        var v = x.split("=")[1] || "", m = v.match(/^GS1\.\d+\.(\d+)/) || v.match(/^GS2\.\d+\.s(\d+)/);
+        if (m) gs = m[1];
+      });
+      var fbc = cookie("_fbc");
+      if (!fbc && src.fbclid) fbc = "fb.1." + (src.at || Date.now()) + "." + src.fbclid;
+      var place = a.id === "cta" ? "cta" : (a.closest("footer") ? "footer" : "link");
+      var data = {
+        id: id, product: here ? here.id : null, page: location.origin + location.pathname, referrer: src.referrer, place: place,
+        utm_source: src.utm_source, utm_medium: src.utm_medium, utm_campaign: src.utm_campaign, utm_content: src.utm_content, utm_term: src.utm_term,
+        fbclid: src.fbclid, fbc: fbc, fbp: cookie("_fbp"), ga_cid: cookie("_ga").split(".").slice(2).join("."), ga_sid: gs, ym_cid: cookie("_ym_uid"),
+        consent_ad: ok, consent_an: ok, journey: routeVisit()
+      };
+      try {
+        if (JSON.stringify(data).length > 8000) delete data.journey;
+        var payload = new Blob([JSON.stringify(data)], { type: "text/plain" });
+        if (!navigator.sendBeacon || !navigator.sendBeacon(CLICK_API, payload))
+          fetch(CLICK_API, { method: "POST", body: payload, keepalive: true }).catch(function () {});
+      } catch (x) {}
+      dl.push({ event: "button_zapisatsia", product: here ? here.id : null, value: here ? here.price : null, currency: "USD",
+        click_id: id, event_id: "zap-" + id, campaign: src.utm_campaign || null, place: place, booking_flow: "telegram" });
+    }, true);
+  })();
+</script>
 </body>
 </html>
