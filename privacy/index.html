@@ -489,6 +489,17 @@
         if (j.pages.length > 30) { j.pages.splice(1, 1); j.truncated = true; }
         recorded = true;
         ss("astro_journey", j);
+        if (!j.sent && routeAllowed()) {
+          j.sent = true;
+          ss("astro_journey", j);
+          fetch(CLICK_API, {method:"POST", credentials:"omit", referrerPolicy:"no-referrer", keepalive:true,
+            body:JSON.stringify({kind:"visit", visit:j.visit, consent:"route-v1"})}).then(function (r) {
+              if (!r.ok) throw Error();
+            }).catch(function () {
+              var current=ss("astro_journey");
+              if (current && current.visit===j.visit && routeAllowed()) { current.sent=false; ss("astro_journey",current); }
+            });
+        }
       }
       return j;
     }
