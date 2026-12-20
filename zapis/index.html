@@ -346,7 +346,14 @@
     function clickData(product) {
       var src = {}; try { src = JSON.parse(sessionStorage.getItem("astro_src") || "{}") || {}; } catch (e) {}
       // Согласие на cookie: как его увидел баннер лендинга (all / auto – включены, necessary / пусто – нет), иначе сохранённый выбор.
-      var c = ""; try { c = sessionStorage.getItem("astro_zapis_consent") || localStorage.getItem("astro_consent") || ""; } catch (e) {}
+      var c = "", journey;
+      try {
+        c = localStorage.getItem("astro_consent") || sessionStorage.getItem("astro_zapis_consent") || "";
+        if (c === "all" && localStorage.getItem("astro_consent") === "all" && q.get("k") && q.get("k") === sessionStorage.getItem("astro_zapis_click")) {
+          var saved = sessionStorage.getItem("astro_zapis_route");
+          if (saved && saved.length <= 2400) journey = JSON.parse(saved);
+        }
+      } catch (e) {}
       var gs = "";
       document.cookie.split("; ").forEach(function (x) {
         if (gs || x.indexOf("_ga_") !== 0) return;
@@ -357,7 +364,7 @@
       if (!fbc && src.fbclid) fbc = "fb.1." + (src.at || Date.now()) + "." + src.fbclid;
       var id = /^[A-Za-z0-9]{10}$/.test(q.get("k") || "") ? q.get("k") : rid();
       var ref = ""; try { ref = sessionStorage.getItem("astro_zapis_from") || ""; } catch (e) {}
-      return { id: id, product: product, page: ref || location.origin + "/lp/deti/express/", referrer: src.referrer || "", place: "web",
+      return { id: id, product: product, journey: journey, page: ref || location.origin + "/zapis/", referrer: src.referrer || "", place: "web",
         utm_source: src.utm_source, utm_medium: src.utm_medium, utm_campaign: src.utm_campaign, utm_content: src.utm_content, utm_term: src.utm_term,
         fbclid: src.fbclid, fbc: fbc, fbp: cookie("_fbp"), ga_cid: cookie("_ga").split(".").slice(2).join("."), ga_sid: gs, ym_cid: cookie("_ym_uid"),
         consent_ad: c === "all" || c === "auto", consent_an: c === "all" || c === "auto" };

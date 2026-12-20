@@ -496,6 +496,8 @@
         try {
           src = JSON.parse(sessionStorage.getItem("astro_src") || "{}") || {};
           sessionStorage.setItem("astro_zapis_from", location.origin + location.pathname);
+          sessionStorage.setItem("astro_zapis_click", id);
+          sessionStorage.setItem("astro_zapis_route", JSON.stringify(window.astroRouteVisit && astroRouteVisit() || null));
           // Согласие на cookie – как его видит баннер этой страницы (astroConsent: all / necessary / auto вне ЕС).
           sessionStorage.setItem("astro_zapis_consent", window.astroConsent ? astroConsent() : localStorage.getItem("astro_consent") || "");
         } catch (e) {}
@@ -561,11 +563,18 @@
     if (!c) show(true);
     else if (c === "auto") note.hidden = false;
     function choose(v) {
+      try {
+        localStorage.setItem("astro_consent", v);
+        if (v !== "all") {
+          sessionStorage.removeItem("astro_journey");
+          sessionStorage.removeItem("astro_zapis_route");
+        }
+      } catch (e) {}
       note.hidden = true;
-      try { localStorage.setItem("astro_consent", v); } catch (e) {}
       var g = v === "all" ? "granted" : "denied";
       gtag("consent", "update", { ad_storage: g, analytics_storage: g, ad_user_data: g, ad_personalization: g });
       dataLayer.push({ event: "consent_update", consent: v });
+      window.dispatchEvent(new Event("astro-cookie-choice"));
       show(false);
     }
     document.querySelectorAll("#cookie [data-c], #cookie-note [data-c]").forEach(function (b) { b.onclick = function () { choose(b.getAttribute("data-c")); }; });
@@ -608,6 +617,33 @@
       return s;
     }
     function ss(k, v) { try { if (v === undefined) return JSON.parse(sessionStorage.getItem(k) || "null"); sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
+    // Linked history requires an explicit all choice, including a saved one.
+    var routePage = "/lp/deti/rekti/", recorded = false;
+    function routeAllowed() {
+      try { return window.astroConsent && astroConsent() === "all"; }
+      catch (e) { return false; }
+    }
+    function routeVisit() {
+      if (!routeAllowed()) { recorded = false; ss("astro_journey", null); return; }
+      var j = ss("astro_journey"), now = Date.now();
+      if (!j || !Array.isArray(j.pages) || !j.pages.length || !Array.isArray(j.pages[0]) || !Array.isArray(j.pages[j.pages.length-1]) ||
+          now - j.pages[j.pages.length-1][1] > 1800000 || now - j.pages[0][1] > 86400000) {
+        j = { consent: "route-v1", visit: rid() + rid(), pages: [] };
+        recorded = false;
+      }
+      if (!recorded) {
+        j.pages.push([routePage, now]);
+        if (j.pages.length > 30) { j.pages.splice(1, 1); j.truncated = true; }
+        recorded = true;
+        ss("astro_journey", j);
+      }
+      return j;
+    }
+    window.astroRouteVisit = routeVisit;
+    window.addEventListener("astro-cookie-choice", routeVisit);
+    window.addEventListener("pageshow", function (e) { if (e.persisted) { recorded = false; routeVisit(); } });
+    window.addEventListener("storage", function (e) { if (!e.key || e.key === "astro_consent") routeVisit(); });
+    routeVisit();
     function byId(id) { for (var p in CATALOG) if (CATALOG[p].id === id) return CATALOG[p]; return null; }
     function item(c, extra) {
       var it = { item_id: c.id, item_name: c.name, item_brand: BRAND, item_category: c.cat, item_variant: "обычная", price: c.price, quantity: 1 };
@@ -684,9 +720,14 @@
         id: id, product: here ? here.id : null, page: location.origin + location.pathname, referrer: src.referrer, place: place,
         utm_source: src.utm_source, utm_medium: src.utm_medium, utm_campaign: src.utm_campaign, utm_content: src.utm_content, utm_term: src.utm_term,
         fbclid: src.fbclid, fbc: fbc, fbp: cookie("_fbp"), ga_cid: cookie("_ga").split(".").slice(2).join("."), ga_sid: gs, ym_cid: cookie("_ym_uid"),
-        consent_ad: ok, consent_an: ok
+        consent_ad: ok, consent_an: ok, journey: routeVisit()
       };
-      try { navigator.sendBeacon(CLICK_API, new Blob([JSON.stringify(data)], { type: "text/plain" })); } catch (x) {}
+      try {
+        if (JSON.stringify(data).length > 8000) delete data.journey;
+        var payload = new Blob([JSON.stringify(data)], { type: "text/plain" });
+        if (!navigator.sendBeacon || !navigator.sendBeacon(CLICK_API, payload))
+          fetch(CLICK_API, { method: "POST", body: payload, keepalive: true }).catch(function () {});
+      } catch (x) {}
       dl.push({ event: "button_zapisatsia", product: here ? here.id : null, value: here ? here.price : null, currency: "USD",
         click_id: id, event_id: "zap-" + id, campaign: src.utm_campaign || null, place: place });
     }, true);
