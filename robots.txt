@@ -1,3 +1,4 @@
 User-agent: *
-Disallow: /
-Allow: /space-marketing-os/
+Disallow: /reviews/
+
+Sitemap: https://astrotherapiest.com/sitemap.xml
