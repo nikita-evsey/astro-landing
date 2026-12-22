@@ -1,6 +1,54 @@
 <!doctype html>
 <html lang="ru">
 <head>
+<script>
+  (function () {
+    var split = 50, test = "express_cta", key = "astro_ab_" + test, v = "", who = "", f = "";
+    try { f = new URLSearchParams(location.search).get("v") || ""; } catch (e) {}
+    f = f === "a" || f === "b" ? f : "";
+    if (!f && split > 0) {
+      var old = "";
+      try { old = localStorage.getItem(key) || ""; } catch (e) {}
+      if (/^[ab]\.[a-z0-9]{10}$/.test(old)) { v = old.charAt(0); who = old.slice(2); }
+      else {
+        v = Math.random() * 100 < split ? "b" : "a";
+        while (who.length < 10) who += Math.floor(Math.random() * 36).toString(36);
+        try { localStorage.setItem(key, v + "." + who); } catch (e) {}
+      }
+    }
+    window.ASTRO_AB = f ? "preview-" + f : v;
+    if ((f || v) === "b") document.documentElement.classList.add("ab-b");
+    if (window.ASTRO_AB) (window.dataLayer = window.dataLayer || []).push({ ab_test: test, ab_variant: window.ASTRO_AB });
+
+    // Показ и нажатия по вариантам – на сервер бота (таблица ab_hits). Просмотр по ?v= не считается, отказ от cookie соблюдается.
+    window.astroAbHit = function (hit, place, id) {
+      try {
+        var c = window.astroConsent ? astroConsent() : "";
+        if (!who || (c !== "all" && c !== "auto")) return;
+        var src = JSON.parse(sessionStorage.getItem("astro_src") || "{}") || {}, url = "https://astrotherapiest-bot.nik-yevsey.workers.dev/click";
+        var body = new Blob([JSON.stringify({ kind: "ab", hit: hit, test: test, variant: v, visitor: who, place: place, click_id: id,
+          utm_medium: src.utm_medium, utm_content: src.utm_content })], { type: "text/plain" });
+        if (!navigator.sendBeacon || !navigator.sendBeacon(url, body)) fetch(url, { method: "POST", body: body, keepalive: true }).catch(function () {});
+      } catch (e) {}
+    };
+    document.addEventListener("DOMContentLoaded", function () { astroAbHit("view"); });
+
+    // Метка варианта для записей Clarity и Hotjar: ждём, пока их загрузит GTM.
+    var n = 0, cl = false, ho = false, t = window.ASTRO_AB && setInterval(function () {
+      try {
+        if (!cl && typeof window.clarity === "function") { cl = true; clarity("set", "ab_variant", window.ASTRO_AB); }
+        if (!ho && typeof window.hj === "function") { ho = true; hj("event", "ab_variant_" + window.ASTRO_AB.replace("-", "_")); }
+      } catch (e) {}
+      if ((cl && ho) || ++n > 40) clearInterval(t);
+    }, 500);
+  })();
+</script>
+<style>
+  .ab-b-only { display: none; }
+  html.ab-b .ab-b-only { display: block; }
+  .cta-early { margin: 36px 0; }
+  .cta-early .cta-price { margin-bottom: 16px; }
+</style>
 <!-- Google Tag Manager -->
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K64TSWHN"></script>
 <script>
@@ -317,6 +365,12 @@
   <h1>Узнайте, как гармонично вырастить конкретно вашего ребёнка, а не «ребенка» из книги.</h1>
   <p class="lead">Получите знания и дорожную карту: от учебы, хобби и спорта до особенностей его личности и взаимоотношений с родителями и сверстниками.</p>
 
+  <div class="cta-early ab-b-only">
+    <div class="cta-price cta-price-early">$9<small>за детскую экспресс-консультацию</small></div>
+    <a class="cta" data-place="cta_top" href="https://t.me/astrotherapiest_bot?start=express" target="_blank" rel="noopener">Записаться в Телеграме&nbsp;→</a>
+    <p class="cta-web"><a data-web-cta="web_top" href="https://astrotherapiest.com/zapis/?p=express">Записаться без Телеграма</a></p>
+  </div>
+
   <p>Детская экспресс-консультация для родителей: каким растёт ваш ребёнок, что ему мешает и помогает жить, что вы не видите и что как родители можете сделать для него уже на этой неделе.</p>
 
   <p class="standalone">Индивидуально.</p>
@@ -401,6 +455,12 @@
   <p>Главное – я дам вам удочку, а не рыбу. Важно не просто иметь конкретные советы по цвету обоев или списку кружков, а понимать логику, понимать своего ребенка. Тогда в конкретный момент вы сами сможете оценить ситуацию более глубоко и не забывать о сути вещей, чтобы принять решение.</p>
 
   <p>Часть рекомендаций вы сможете начать применять уже на следующий день.</p>
+
+  <div class="cta-early ab-b-only">
+    <div class="cta-price cta-price-early">$9<small>за детскую экспресс-консультацию</small></div>
+    <a class="cta" data-place="cta_mid" href="https://t.me/astrotherapiest_bot?start=express" target="_blank" rel="noopener">Записаться в Телеграме&nbsp;→</a>
+    <p class="cta-web"><a data-web-cta="web_mid" href="https://astrotherapiest.com/zapis/?p=express">Записаться без Телеграма</a></p>
+  </div>
 
   <h2>Как это работает</h2>
 
@@ -641,7 +701,15 @@
         } catch (e) {}
         a.href = "/zapis/?p=express&k=" + id;
         (window.dataLayer = window.dataLayer || []).push({ event: "button_zapisatsia", product: "express", value: 9, currency: "USD",
-          click_id: id, event_id: "zap-" + id, campaign: src.utm_campaign || null, place: "web", booking_flow: "web" });
+          click_id: id, event_id: "zap-" + id, campaign: src.utm_campaign || null, place: a.getAttribute("data-place") || "web", booking_flow: "web" });
+        if (window.astroAbHit) astroAbHit("click", a.getAttribute("data-place") || "web", id);
+      });
+      // Ранние ссылки «без Телеграма» (вариант Б) ведут через основную: тот же id клика и событие, но своё место.
+      document.querySelectorAll("a[data-web-cta]").forEach(function (b) {
+        b.addEventListener("click", function (e) {
+          e.preventDefault();
+          a.setAttribute("data-place", b.getAttribute("data-web-cta")); a.click(); a.removeAttribute("data-place");
+        });
       });
     })();
   </script>
@@ -872,7 +940,7 @@
       });
       var fbc = cookie("_fbc");
       if (!fbc && src.fbclid) fbc = "fb.1." + (src.at || Date.now()) + "." + src.fbclid;
-      var place = a.id === "cta" ? "cta" : (a.closest("footer") ? "footer" : "link");
+      var place = a.getAttribute("data-place") || (a.id === "cta" ? "cta" : (a.closest("footer") ? "footer" : "link"));
       var data = {
         id: id, product: here ? here.id : null, page: location.origin + location.pathname, referrer: src.referrer, place: place,
         utm_source: src.utm_source, utm_medium: src.utm_medium, utm_campaign: src.utm_campaign, utm_content: src.utm_content, utm_term: src.utm_term,
@@ -887,6 +955,7 @@
       } catch (x) {}
       dl.push({ event: "button_zapisatsia", product: here ? here.id : null, value: here ? here.price : null, currency: "USD",
         click_id: id, event_id: "zap-" + id, campaign: src.utm_campaign || null, place: place, booking_flow: "telegram" });
+      if (window.astroAbHit) astroAbHit("click", place, id);
     }, true);
   })();
 </script>

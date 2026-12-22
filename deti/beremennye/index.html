@@ -412,7 +412,15 @@
         } catch (e) {}
         a.href = "/zapis/?p=beremennye&k=" + id;
         (window.dataLayer = window.dataLayer || []).push({ event: "button_zapisatsia", product: "beremennye", value: 199, currency: "USD",
-          click_id: id, event_id: "zap-" + id, campaign: src.utm_campaign || null, place: "web", booking_flow: "web" });
+          click_id: id, event_id: "zap-" + id, campaign: src.utm_campaign || null, place: a.getAttribute("data-place") || "web", booking_flow: "web" });
+        if (window.astroAbHit) astroAbHit("click", a.getAttribute("data-place") || "web", id);
+      });
+      // Ранние ссылки «без Телеграма» (вариант Б) ведут через основную: тот же id клика и событие, но своё место.
+      document.querySelectorAll("a[data-web-cta]").forEach(function (b) {
+        b.addEventListener("click", function (e) {
+          e.preventDefault();
+          a.setAttribute("data-place", b.getAttribute("data-web-cta")); a.click(); a.removeAttribute("data-place");
+        });
       });
     })();
   </script>
@@ -793,7 +801,7 @@
       });
       var fbc = cookie("_fbc");
       if (!fbc && src.fbclid) fbc = "fb.1." + (src.at || Date.now()) + "." + src.fbclid;
-      var place = a.id === "cta" ? "cta" : (a.closest("footer") ? "footer" : "link");
+      var place = a.getAttribute("data-place") || (a.id === "cta" ? "cta" : (a.closest("footer") ? "footer" : "link"));
       var data = {
         id: id, product: here ? here.id : null, page: location.origin + location.pathname, referrer: src.referrer, place: place,
         utm_source: src.utm_source, utm_medium: src.utm_medium, utm_campaign: src.utm_campaign, utm_content: src.utm_content, utm_term: src.utm_term,
@@ -808,6 +816,7 @@
       } catch (x) {}
       dl.push({ event: "button_zapisatsia", product: here ? here.id : null, value: here ? here.price : null, currency: "USD",
         click_id: id, event_id: "zap-" + id, campaign: src.utm_campaign || null, place: place, booking_flow: "telegram" });
+      if (window.astroAbHit) astroAbHit("click", place, id);
     }, true);
   })();
 </script>
