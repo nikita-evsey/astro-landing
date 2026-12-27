@@ -50,7 +50,7 @@
   .cta-early .cta-price { margin-bottom: 16px; }
 </style>
 <!-- Google Tag Manager -->
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K64TSWHN"></script>
+
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
@@ -366,6 +366,28 @@
     main .rv-wide { width: auto; margin-left: -20px; margin-right: -20px; }
   }
 </style>
+<script>
+    (function () {
+      function permitted() { return ["auto", "all"].includes(window.astroConsent()); }
+      var enabled = permitted();
+      window.addEventListener("astro-cookie-choice", function () {
+        if (enabled !== permitted()) location.reload();
+      });
+      if (!enabled) return;
+      var query = new URLSearchParams(location.search);
+      if (query.has("preview") || query.has("order") || query.has("t") || window.__zapisT || String(window.ASTRO_AB || "").startsWith("preview-")) return;
+      try {
+        if (query.get("space_qa") === "1") sessionStorage.setItem("space_qa","1");
+        if (query.get("space_qa") === "0") sessionStorage.removeItem("space_qa");
+        if (sessionStorage.getItem("space_qa")==="1") return;
+      } catch (_) {}
+      var g = document.createElement("script");
+      g.async = true;
+      g.src = "https://www.googletagmanager.com/gtm.js?id=GTM-K64TSWHN";
+      document.head.appendChild(g);
+    })();
+</script>
+<script defer src="/engagement-v1.js"></script>
 </head>
 <body>
 <main>
@@ -819,6 +841,7 @@
       var consent = window.astroConsent && astroConsent();
       if (consent !== "all" && consent !== "auto") return;
       var control = event.target.closest && event.target.closest("a[href], button, summary, [role=button], [role=link], select, input[type=submit], input[type=button], input[type=checkbox], input[type=radio]");
+      if (control && control.id === "cta-web" && !event.isTrusted && control.hasAttribute("data-place") && !control.hasAttribute("data-web-cta")) return;
       if (!control || control.disabled || control.getAttribute("aria-disabled") === "true") return;
       var region = control.closest("header, main, footer");
       var href = control.getAttribute("href");

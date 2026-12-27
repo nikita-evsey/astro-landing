@@ -310,12 +310,20 @@
         if (enabled !== permitted()) location.reload();
       });
       if (!enabled) return;
+      var query = new URLSearchParams(location.search);
+      if (query.has("preview") || query.has("order") || query.has("t") || window.__zapisT || String(window.ASTRO_AB || "").startsWith("preview-")) return;
+      try {
+        if (query.get("space_qa") === "1") sessionStorage.setItem("space_qa","1");
+        if (query.get("space_qa") === "0") sessionStorage.removeItem("space_qa");
+        if (sessionStorage.getItem("space_qa")==="1") return;
+      } catch (_) {}
       var g = document.createElement("script");
       g.async = true;
       g.src = "https://www.googletagmanager.com/gtm.js?id=GTM-K64TSWHN";
       document.head.appendChild(g);
     })();
 </script>
+<script defer src="/engagement-v1.js"></script>
 </head>
 <body>
 <main>
@@ -561,6 +569,7 @@ main{padding:0 20px 32px;max-width:665px}
       var consent = window.astroConsent && astroConsent();
       if (consent !== "all" && consent !== "auto") return;
       var control = event.target.closest && event.target.closest("a[href], button, summary, [role=button], [role=link], select, input[type=submit], input[type=button], input[type=checkbox], input[type=radio]");
+      if (control && control.id === "cta-web" && !event.isTrusted && control.hasAttribute("data-place") && !control.hasAttribute("data-web-cta")) return;
       if (!control || control.disabled || control.getAttribute("aria-disabled") === "true") return;
       var region = control.closest("header, main, footer");
       var href = control.getAttribute("href");
@@ -708,66 +717,6 @@ main{padding:0 20px 32px;max-width:665px}
       if (window.astroAbHit) astroAbHit("click", place, id);
     }, true);
   })();
-</script>
-<script>
-// One random id per page load. Only milestone names, no topic, free text or identity.
-(()=>{
- const p=new URLSearchParams(location.search);
- const id=Array.from(crypto.getRandomValues(new Uint8Array(10)),x=>(x%36).toString(36)).join('');
- const sent=new Set(), url='https://astrotherapiest-bot.nik-yevsey.workers.dev/click';
- const allowed=()=>location.origin==='https://astrotherapiest.com' && !p.has('preview') && ['auto','all'].includes(window.astroConsent?.());
- function hit(key,place,click_id){
-   if(!allowed()||sent.has(key))return;
-   const body=new Blob([JSON.stringify({kind:'ab',test:'zaniat1_'+(place?'visible':key),variant:'a',visitor:id,hit:place?'click':'view',place,click_id,utm_medium:p.get('utm_medium'),utm_content:p.get('utm_content')})],{type:'text/plain'});
-   try{
-     if(!navigator.sendBeacon?.(url,body))fetch(url,{method:'POST',body,keepalive:true}).catch(()=>{});
-     sent.add(key);
-   }catch{}
- }
- let started=null,total=0,timer,cta=false,booking=false;
- const visible=()=>document.visibilityState==='visible' && !document.prerendering && allowed();
- function scroll(){
-   if(!visible())return;
-   for(const n of [1,100,300])if(window.scrollY>=n)hit('scroll'+n);
- }
- function tick(){
-   clearTimeout(timer);
-   const now=performance.now();
-   if(started!==null) total+=now-started;
-   started=visible()?now:null;
-   if(started!==null){
-     hit('visible');scroll();
-     if(cta)hit('cta');
-     if(booking || cta)hit('booking');
-   }
-   for(const s of [1,3,5,10]){
-     if(total>=s*1000)hit('sec'+s);
-     else{if(started!==null)timer=setTimeout(tick,Math.ceil(s*1000-total)); break}
-   }
- }
-
- window.astroAbHit=(kind,place,click)=>{if(kind==='click' && click){tick();hit(click,place,click)}};
- if('IntersectionObserver' in window){
-   const seen=new Set();
-   const io=new IntersectionObserver(entries=>{
-     for(const e of entries){
-       if(e.target.matches('[data-place=cta_top]'))cta=e.intersectionRatio>=.5;
-       else if(e.intersectionRatio>=.5)seen.add(e.target);else seen.delete(e.target);
-     }
-     booking=seen.size>0;tick();
-   },{threshold:[0,.5]});
-   document.querySelectorAll('main a.cta,main a[data-web-cta],#cta-web').forEach(e=>io.observe(e));
- }
- document.addEventListener('visibilitychange',tick);
- document.addEventListener('prerenderingchange',tick);
- window.addEventListener('astro-cookie-choice',tick);
- window.addEventListener('scroll',scroll,{passive:true});
- window.addEventListener('load',()=>{if(visible())hit('load')});
- window.addEventListener('pageshow',tick);
- window.addEventListener('pagehide',()=>{tick();clearTimeout(timer);started=null});
- tick();
-})();
-
 </script>
 </body>
 </html>

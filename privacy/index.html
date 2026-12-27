@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <!-- Google Tag Manager -->
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K64TSWHN"></script>
+
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
@@ -294,6 +294,28 @@
   .cookie-ok { border: 0; background: #FAF7F1; color: #1C2B4A; font-weight: 600; }
   .cookie-off { border: 1px solid rgba(250,247,241,.45); background: none; color: #FAF7F1; }
 </style>
+<script>
+    (function () {
+      function permitted() { return ["auto", "all"].includes(window.astroConsent()); }
+      var enabled = permitted();
+      window.addEventListener("astro-cookie-choice", function () {
+        if (enabled !== permitted()) location.reload();
+      });
+      if (!enabled) return;
+      var query = new URLSearchParams(location.search);
+      if (query.has("preview") || query.has("order") || query.has("t") || window.__zapisT || String(window.ASTRO_AB || "").startsWith("preview-")) return;
+      try {
+        if (query.get("space_qa") === "1") sessionStorage.setItem("space_qa","1");
+        if (query.get("space_qa") === "0") sessionStorage.removeItem("space_qa");
+        if (sessionStorage.getItem("space_qa")==="1") return;
+      } catch (_) {}
+      var g = document.createElement("script");
+      g.async = true;
+      g.src = "https://www.googletagmanager.com/gtm.js?id=GTM-K64TSWHN";
+      document.head.appendChild(g);
+    })();
+</script>
+<script defer src="/engagement-v1.js"></script>
 </head>
 <body>
 <header class="site"><div class="in">
@@ -367,6 +389,7 @@
   <h2>8. Cookie</h2>
   <p>Сайт использует cookie для работы аналитики и рекламы (через Google Tag Manager). Они включаются сразу при открытии сайта у посетителей из всех стран.</p>
   <p><b>Как отключить.</b> Нажмите «Настройки cookie» внизу любой страницы и выберите «Только необходимые». Сайт запомнит выбор и продолжит работать, записаться можно и без аналитики. Cookie можно удалить и в настройках браузера. Страница анкеты cookie аналитики не использует.</p>
+  <p><b>Статистика сайта.</b> Я храню в своей системе до 90 дней данные о просмотре публичной страницы. Это адрес страницы без строки запроса, версия, рекламные метки, страна, тип устройства и браузер, время просмотра, прокрутка и действия на странице. По случайному номеру нажатия кнопки записи я могу сопоставить просмотр с заявкой и оплатой. Содержимое полей формы в эту статистику не попадает. Сбор можно отключить в настройках cookie.</p>
   <p><b>Варианты страницы.</b> Иногда я проверяю, какая версия страницы понятнее, и показываю разным посетителям разные варианты. Чтобы вы видели один и тот же вариант, браузер запоминает его и случайный номер. Если cookie аналитики включены, сервер записывает, какой вариант показан и была ли нажата кнопка записи.</p>
   <p><b>Записи посещений (Microsoft Clarity и Hotjar).</b> Чтобы понимать, что на страницах неудобно, я использую Microsoft Clarity и Hotjar. Эти сервисы записывают действия на странице: прокрутку, нажатия, движения курсора, а также технические сведения об устройстве и браузере. Запись идёт у всех посетителей на всех страницах, кроме анкеты, и не зависит от выбора в настройках cookie. Данные обрабатывают Microsoft и Hotjar по своим политикам конфиденциальности: <a href="https://privacy.microsoft.com/privacystatement" target="_blank" rel="noopener">Microsoft</a>, <a href="https://www.hotjar.com/legal/policies/privacy/" target="_blank" rel="noopener">Hotjar</a>.</p>
   <p><b>История страниц в заявке.</b> Если вы нажали «Принять и продолжить» в настройках cookie (или раньше – в уведомлении о cookie), браузер запоминает этот выбор и временно хранит в текущей вкладке список просмотренных страниц. Когда вы переходите в бот или отправляете форму записи, я могу связать этот список с вашей заявкой, источником перехода и рекламными метками. Сохранённый выбор действует и при следующих посещениях. Без нажатия кнопки список не передаётся.</p>
@@ -457,6 +480,7 @@
       var consent = window.astroConsent && astroConsent();
       if (consent !== "all" && consent !== "auto") return;
       var control = event.target.closest && event.target.closest("a[href], button, summary, [role=button], [role=link], select, input[type=submit], input[type=button], input[type=checkbox], input[type=radio]");
+      if (control && control.id === "cta-web" && !event.isTrusted && control.hasAttribute("data-place") && !control.hasAttribute("data-web-cta")) return;
       if (!control || control.disabled || control.getAttribute("aria-disabled") === "true") return;
       var region = control.closest("header, main, footer");
       var href = control.getAttribute("href");
